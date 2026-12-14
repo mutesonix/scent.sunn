@@ -1075,7 +1075,7 @@ function renderDash(){
   $('dForms').innerHTML=S.forms.map(f=>{const c=calc(f),p=c.tot?costFor(f,30,Math.round(c.conc*100)||20):null;return `<button class="dl" data-f="${esc(f.id)}"><span><b>${esc(f.name||L_('ไม่มีชื่อ'))}</b><br><small>${TONES[toneOf(f)].t}</small></span><span class="n">${p&&p.price&&!p.miss.length?L_('฿')+fmt(p.price,0)+'<br><small>30 ml</small>':'<small>'+L_('ยังคิดราคาไม่ครบ')+'</small>'}</span></button>`}).join('');
 }
 $('dForms').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.cur=b.dataset.f;all();location.hash='formula'});
-const TONES={clean:{n:'CLEAN',t:L_('สะอาด'),c:'#6f86b8',bg:'#f2f5fb',l:['#e6ecf8','#b8c7e6']},fresh:{n:'FRESH',t:L_('สดชื่น'),c:'#2fae70',bg:'#eff8f3',l:['#d9f3e5','#8fd9b4']},floral:{n:'FLORAL',t:L_('ดอกไม้'),c:'#cf7f6c',bg:'#fcf3f0',l:['#fbe6df','#f0b9a8']},warm:{n:'WARM',t:L_('อบอุ่น'),c:'#bf8f2e',bg:'#fbf6ec',l:['#f8eacb','#e6c06a']},woody:{n:'WOODY',t:L_('ไม้'),c:'#8a7460',bg:'#f6f2ee',l:['#ece3d8','#bea88f']}};
+const TONES={clean:{n:'CLEAN',t:L_('สะอาด'),c:'#5f7390',bg:'#ece9e1',l:['#e2e2dc','#aab6c6']},fresh:{n:'FRESH',t:L_('สดชื่น'),c:'#5c7f4f',bg:'#e9e8d8',l:['#dfe3cc','#a9bb8c']},floral:{n:'FLORAL',t:L_('ดอกไม้'),c:'#a8644f',bg:'#f1e4d9',l:['#efd9cb','#d9a48f']},warm:{n:'WARM',t:L_('อบอุ่น'),c:'#9c7023',bg:'#f1e5cd',l:['#ecdcb6','#d4ac5e']},woody:{n:'WOODY',t:L_('ไม้'),c:'#6f5a46',bg:'#e9dfd2',l:['#e2d5c4','#b39b80']}};
 const IC={
  cit:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5.5"/><path d="M12 6.5v11M6.5 12h11M8.1 8.1l7.8 7.8M15.9 8.1l-7.8 7.8"/>',
  man:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 6c0-2 1.5-3 3.5-3-.2 2-1.5 3-3.5 3z"/><circle cx="9.5" cy="11.5" r=".6"/><circle cx="13.5" cy="15" r=".6"/>',
@@ -1263,6 +1263,92 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .gcard{background:rgba(247,242,233,.7)}
 .dash2 h3 a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px rgba(31,42,34,.15)}
+</style>
+<style id="mood">
+/* ============ sunn.rae · craft mood ============ */
+:root{--top:#c99a3b;--mid:#7d8b5a;--base:#7f6a8f;--ol:rgba(31,42,34,.82);
+--wr:26px 20px 28px 22px/22px 28px 20px 26px;--wr2:22px 28px 20px 26px/26px 20px 28px 22px;--spring:cubic-bezier(.34,1.56,.64,1)}
+/* paper cards with ink outline + wobbly radius */
+.card{border:1.5px solid var(--ol);border-radius:var(--wr);box-shadow:none;background:var(--card);transition:transform .35s var(--spring),box-shadow .35s var(--spring)}
+.card:nth-child(even){border-radius:var(--wr2)}
+.card.dk{background:var(--dark);border-color:var(--dark)}
+.dk h3 em{color:#d9c99a}
+.visual{border-radius:var(--wr2)}
+a.card:hover,.kpi:hover,.lc:hover{transform:translate(-2px,-3px) rotate(-.4deg);box-shadow:4px 5px 0 var(--ink)}
+.kpi:active,.lc:active{transform:translate(1px,1px);box-shadow:0 0 0 var(--ink)}
+.lc{border:1.5px solid var(--ol);border-radius:var(--wr);transition:transform .35s var(--spring),box-shadow .35s var(--spring)}
+.lc:nth-child(even){border-radius:var(--wr2)}
+.ln b{box-shadow:none;border:1.5px solid var(--ol);background:var(--card)}
+/* nav: ink outlined glass */
+.tnav .cell,.bnav,#pnav{border:1.5px solid var(--ol)!important;box-shadow:3px 4px 0 rgba(31,42,34,.85),inset 0 1px 0 rgba(255,255,255,.7)!important}
+.cta{border:1.5px solid var(--ink)!important;box-shadow:3px 4px 0 rgba(31,42,34,.35)!important}
+.logo img{transform-origin:50% 60%}
+.logo:hover img{animation:boil .45s steps(1) infinite}
+#pnav button{border-radius:var(--wr)}
+#pnav button.on{background:var(--ink)!important;color:var(--card)!important;box-shadow:none!important;animation:squish .5s var(--spring)}
+#pnav button.on svg{animation:wig .6s ease}
+/* buttons: ink pills that press into paper */
+button{transition:transform .25s var(--spring),box-shadow .25s var(--spring),background .2s}
+.acts button,.lchips button,.fbar a{border:1.5px solid var(--ol);background:transparent}
+.acts button.pri,.start,.gcard button,.lb button:not(.g){background:var(--ink);border:1.5px solid var(--ink);color:var(--card);box-shadow:3px 3px 0 rgba(31,42,34,.3)}
+.acts button:active,.start:active,.gcard button:active,.lb button:active,.cta:active{transform:translate(2px,2px);box-shadow:0 0 0 transparent!important}
+.lb button.g{border:1.5px solid var(--ol);background:transparent}
+.lchips button.on{background:var(--ink);border-color:var(--ink);animation:stampin .35s var(--spring)}
+.ftabs,.subnav,.tabs{border:1.5px solid var(--ol);background:transparent}
+.ftabs button.on,.subnav button.on,.tabs button.on{background:var(--ink);color:var(--card);box-shadow:none}
+.x{border:1.5px solid var(--ol);background:transparent}
+/* tags = stamped dot */
+.tag::before{background:var(--ink);border-radius:46% 54% 42% 58%/55% 45% 55% 45%;width:9px;height:9px}
+.pill{border-radius:var(--wr);border-width:1.5px}
+/* hand-drawn squiggle under section titles */
+.sec .big{position:relative;padding-bottom:22px}
+.sec .big::after{content:"";position:absolute;left:0;bottom:0;height:14px;width:min(220px,60%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 14'%3E%3Cpath d='M3 8c14-6 24 5 38 0s24-6 38 0 24 5 38 0 24-6 38 0 24 5 38-1 18-3 24 0' fill='none' stroke='%231f2a22' stroke-width='3.2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat left/220px 14px;clip-path:inset(0 100% 0 0);animation:draw 1s .25s cubic-bezier(.65,0,.35,1) forwards}
+/* checkboxes: ink scribble */
+.chk{border:1.5px solid var(--ink);border-radius:46% 54% 50% 50%/52% 48% 52% 48%}
+.chk.on{background:var(--ink);border-color:var(--ink);animation:pop .4s var(--spring)}
+.dl .pb i,.mxprog i{background:var(--ink)}
+/* lab visual → ink drawing */
+.visual{background:#efe7d9}
+.waves{background:repeating-linear-gradient(172deg,transparent 0 9px,rgba(31,42,34,.07) 9px 10px)}
+.bub{background:transparent;border:2px solid var(--ink);box-shadow:none;border-radius:47% 53% 50% 50%/52% 48% 52% 48%;animation:float 6s ease-in-out infinite}
+.bub:nth-child(3){animation-duration:7.5s;animation-delay:-2s}.bub:nth-child(4){animation-duration:5s;animation-delay:-1s}.bub:nth-child(5){animation-duration:8s;animation-delay:-3s}.bub:nth-child(6){animation-duration:6.5s;animation-delay:-4s}
+.bub::after{background:none;border-top:2px solid var(--ink);border-radius:50%;filter:none;width:30%;height:30%;left:18%;top:14%}
+.neck{border:2px solid var(--ink);border-bottom:0;background:var(--card)}
+.tube{border:2px solid var(--ink);border-top:0;background:var(--card);backdrop-filter:none;box-shadow:5px 6px 0 rgba(31,42,34,.85)}
+.tube div{box-shadow:none}
+.legend>span{background:var(--card);border:1.5px solid var(--ol);backdrop-filter:none}
+/* inputs */
+input,select,textarea{border:1.5px solid rgba(31,42,34,.18)}
+/* login */
+.gcard{border:1.5px solid var(--ol);border-radius:var(--wr);box-shadow:6px 7px 0 rgba(31,42,34,.85)!important;animation:stampin .6s var(--spring)}
+.gcard h1.wm img{animation:boil .5s steps(1) infinite}
+/* footer sun spin */
+footer .sunn{transition:transform .8s var(--spring)}footer:hover .sunn{transform:rotate(180deg)}
+/* ---- motion: pages stamp in ---- */
+.pg:not([hidden]){animation:none}
+.pg:not([hidden]) .card,.pg:not([hidden]) .lc,.sub:not([hidden]) .card{animation:stampin .55s var(--spring) both}
+.pg:not([hidden]) .card:nth-child(2),.pg:not([hidden]) .lc:nth-child(2){animation-delay:.05s}
+.pg:not([hidden]) .card:nth-child(3),.pg:not([hidden]) .lc:nth-child(3){animation-delay:.1s}
+.pg:not([hidden]) .card:nth-child(4),.pg:not([hidden]) .lc:nth-child(4){animation-delay:.15s}
+.pg:not([hidden]) .card:nth-child(n+5),.pg:not([hidden]) .lc:nth-child(n+5){animation-delay:.2s}
+.pg:not([hidden]) .sec{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+.sheetc{border:1.5px solid var(--ol);border-bottom:0}
+@media(min-width:700px){.sheetc{border-bottom:1.5px solid var(--ol);border-radius:var(--wr)}}
+@keyframes stampin{0%{opacity:0;transform:translateY(14px) rotate(-1.2deg) scale(.97)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes draw{to{clip-path:inset(0 0 0 0)}}
+@keyframes boil{0%{transform:rotate(-.6deg) translate(.3px,0)}33%{transform:rotate(.4deg) translate(-.3px,.3px)}66%{transform:rotate(-.2deg) translate(0,-.3px)}}
+@keyframes squish{0%{transform:scale(.8,1.1)}50%{transform:scale(1.08,.94)}100%{transform:none}}
+@keyframes wig{0%,100%{transform:none}25%{transform:rotate(-12deg)}55%{transform:rotate(9deg)}80%{transform:rotate(-4deg)}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.18)}100%{transform:none}}
+@keyframes float{0%,100%{transform:translate(0,0) rotate(0)}50%{transform:translate(4px,-12px) rotate(6deg)}}
+.dots .tot{background:var(--card);color:var(--ink);border-color:var(--ol)!important}
+.dots span{border-color:var(--card)}
+.dots button{border:1.5px dashed var(--ol);background:transparent}
+footer .sunn{filter:grayscale(1) brightness(.35)}
+.mini .ic,.ic{border:1.5px solid var(--ol);background:transparent!important;box-shadow:none!important}
+.mini input{background:var(--fill2)}
+.card.tipday{background:var(--mintl)}.card.visual{background:#efe7d9}
 </style>
 </body>
 </html>
