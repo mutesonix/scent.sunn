@@ -2,16 +2,15 @@
 
 scent.sunn — personal perfume formulation web app by SUNN.
 
-- `index.html` — the whole app (no build step)
-- `functions/api/state.js` — Cloudflare Pages Function for cross-device sync
-- `icons/`, `manifest.webmanifest` — favicon and home-screen icons
+Deployed as a **Cloudflare Worker with static assets** (Workers Builds, auto-deploy on push to `main`).
 
-## Cloudflare Pages
+- `public/` — the app (`index.html`, icons, manifest). No build step.
+- `src/worker.js` — serves `public/` and the `/api/state` sync endpoint
+- `wrangler.jsonc` — Worker config
 
-Build: Framework preset **None**, build command empty, output directory `/`.
-
-Sync setup (once):
-1. Storage & Databases → KV → create namespace `scent-sunn`
-2. Pages project → Settings → Bindings → add KV namespace, variable name `SCENT`
-3. Settings → Variables and Secrets → add secret `SYNC_KEY` (your passphrase)
-4. Retry the latest deployment, then enter the same passphrase in the app on each device
+## Sync setup (once)
+1. Storage & Databases → KV → create namespace `scent-sunn`, copy its ID
+2. Add to `wrangler.jsonc`: `"kv_namespaces": [{ "binding": "SCENT", "id": "<id>" }]`
+   (bindings added only in the dashboard are removed on the next `wrangler deploy`)
+3. Worker → Settings → Variables and Secrets → add secret `SYNC_KEY`
+4. Enter the same passphrase in the app on each device

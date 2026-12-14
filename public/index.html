@@ -509,7 +509,7 @@ footer{padding:28px 16px 16px;color:var(--mute);font-size:13px;display:flex;just
     <p id="skSt"><i></i><span>ยังไม่ได้เชื่อม</span></p>
     <div id="skChoice" hidden><button id="useCloud">ใช้ข้อมูลจาก cloud</button><button id="useLocal">ใช้ข้อมูลเครื่องนี้แทน</button></div>
   </div>
-  <ol class="howto"><li>Cloudflare → Storage &amp; Databases → KV → สร้าง namespace ชื่อ <code>scent-sunn</code></li><li>โปรเจกต์ Pages → Settings → Bindings → เพิ่ม KV ชื่อตัวแปร <code>SCENT</code> เลือก namespace ข้างบน</li><li>Settings → Variables and Secrets → เพิ่ม Secret ชื่อ <code>SYNC_KEY</code> ใส่รหัสที่ตั้งเอง</li><li>Deployments → Retry deployment แล้วกลับมาใส่รหัสที่ช่องนี้</li></ol>
+  <ol class="howto"><li>Cloudflare → Storage &amp; Databases → KV → สร้าง namespace ชื่อ <code>scent-sunn</code> แล้วคัดลอก Namespace ID</li><li>ใส่ ID ใน <code>wrangler.jsonc</code> ของ repo (ส่ง ID ให้ Claude ใส่ให้ได้)</li><li>Worker <code>scent-sunn</code> → Settings → Variables and Secrets → เพิ่ม Secret ชื่อ <code>SYNC_KEY</code> ใส่รหัสที่ตั้งเอง</li><li>รอ deploy เสร็จ แล้วกลับมาใส่รหัสที่ช่องนี้</li></ol>
 </section>
 
 <section class="card bk">
@@ -870,7 +870,7 @@ async function api(method,body){
   let j=null;try{j=await r.json()}catch(e){}
   return {s:r.status,j};
 }
-function stErr(s){setSt(s===401?'รหัสไม่ตรงกับ SYNC_KEY ใน Cloudflare':s===503?'Cloudflare ยังไม่ได้ผูก KV (SCENT) หรือยังไม่ได้ตั้ง SYNC_KEY':s===404?'ไม่พบ /api/state ต้องเปิดจากเว็บ Cloudflare':'ซิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง','var(--warn)')}
+function stErr(s){setSt(s===401?'รหัสไม่ตรงกับ SYNC_KEY ใน Cloudflare':s===503?'ยังไม่ได้ผูก KV (SCENT) ใน wrangler.jsonc หรือยังไม่ได้ตั้ง SYNC_KEY':s===404?'ไม่พบ /api/state ต้องเปิดจากเว็บ Cloudflare':'ซิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง','var(--warn)')}
 function adopt(d){const cur=S.cur;S=d;S.cur=S.forms.find(f=>f.id===cur)?cur:S.forms[0].id;S.synced=true;lastSer=ser(S);hist=[];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}all()}
 let pending=null;
 async function pull(first){
