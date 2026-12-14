@@ -345,7 +345,7 @@ h1,h2,h3,p{margin:0}
     <div class="tag" style="margin:0;color:#8d939c">ขวด 30 ml</div>
     <p class="big2 n" id="pHero"></p>
     <p class="muted" id="pHeroSub"></p>
-    <p class="muted" style="margin-top:auto;line-height:1.6">มาร์จิ้น 65% หมายถึงกำไร 65% ของราคาขาย ราคาขาย = ต้นทุน ÷ (1 − มาร์จิ้น − ค่าธรรมเนียม) เท่ากับราว 2.9 เท่าของต้นทุนเมื่อไม่มีค่าธรรมเนียม ราคาปัดขึ้นเป็นหลักสิบ ใส่ราคาวัตถุดิบในส่วนสต็อกก่อน ตัวเลขถึงจะครบ</p>
+    <p class="muted" style="margin-top:auto;line-height:1.6">มาร์จิ้น 65% หมายถึงกำไร 65% ของราคาขาย ราคาขาย = ต้นทุน ÷ (1 − มาร์จิ้น − ค่าธรรมเนียม) เท่ากับราว 2.9 เท่าของต้นทุนเมื่อไม่มีค่าธรรมเนียม ราคาปัดขึ้นเป็นหลักสิบ ใส่ราคาวัตถุดิบที่หน้าสต็อกก่อน ตัวเลขถึงจะครบ</p>
   </div>
 </section>
 
@@ -873,7 +873,7 @@ function renderPrice(){
   if(!c.tot){$('pTable').innerHTML='';$('pHero').textContent='—';$('pHeroSub').textContent='สูตรนี้ยังไม่มีวัตถุดิบ';$('pMiss').textContent='';return}
   $('pTable').innerHTML=`<tr><th></th>${sz.map(s=>`<th>${s} ml</th>`).join('')}</tr>`+row('วัตถุดิบ',x=>baht(x.m))+row('แอลกอฮอล์',x=>baht(x.a))+row('บรรจุภัณฑ์',x=>baht(x.p))+row('ต้นทุนรวม',x=>baht(x.tot),'tot')+row('ราคาขาย',x=>x.price?'฿'+fmt(x.price,0):'—','sell')+row('กำไร/ขวด',x=>baht(x.profit)+` · ${fmt(x.real*100,0)}%`,'pf');
   const m=r.flatMap(x=>x.miss);$('pMiss').className='pnote'+(m.length?' w':'');
-  $('pMiss').textContent=(1-(S.margin+S.fee)/100<=0)?'มาร์จิ้นรวมค่าธรรมเนียมต้องน้อยกว่า 100%':m.length?`ยังไม่ได้ใส่ราคา: ${[...new Set(m)].join(', ')} ต้นทุนจริงจะสูงกว่านี้ ใส่ราคาที่ส่วนสต็อกด้านล่าง`:'ราคาครบทุกรายการแล้ว ยังไม่รวมค่าส่งและค่ากล่อง ถ้ามีให้เพิ่มเป็นบรรจุภัณฑ์';
+  $('pMiss').textContent=(1-(S.margin+S.fee)/100<=0)?'มาร์จิ้นรวมค่าธรรมเนียมต้องน้อยกว่า 100%':m.length?`ยังไม่ได้ใส่ราคา: ${[...new Set(m)].join(', ')} ต้นทุนจริงจะสูงกว่านี้ ใส่ราคาได้ที่หน้าสต็อก`:'ราคาครบทุกรายการแล้ว ยังไม่รวมค่าส่งและค่ากล่อง ถ้ามีให้เพิ่มเป็นบรรจุภัณฑ์';
   const h=r[1];$('pHero').textContent=h.price?'฿'+fmt(h.price,0):'—';$('pHeroSub').textContent=`ต้นทุน ${baht(h.tot)} · กำไร ${baht(h.profit)} ต่อขวด`;
 }
 ['pMargin','pFee','pConc'].forEach(k=>$(k).addEventListener('input',e=>{const v=+e.target.value;if(k==='pMargin')S.margin=Math.min(95,Math.max(0,v||0));if(k==='pFee')S.fee=Math.min(50,Math.max(0,v||0));renderPrice();save()}));
