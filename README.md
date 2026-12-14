@@ -8,9 +8,7 @@ Deployed as a **Cloudflare Worker with static assets** (Workers Builds, auto-dep
 - `src/worker.js` — serves `public/` and the `/api/state` sync endpoint
 - `wrangler.jsonc` — Worker config
 
-## Sync setup (once)
-1. Storage & Databases → KV → create namespace `scent-sunn`, copy its ID
-2. Add to `wrangler.jsonc`: `"kv_namespaces": [{ "binding": "SCENT", "id": "<id>" }]`
-   (bindings added only in the dashboard are removed on the next `wrangler deploy`)
-3. Worker → Settings → Variables and Secrets → add secret `SYNC_KEY`
-4. Enter the same passphrase in the app on each device
+## Accounts & sync
+- Users and sessions live in KV (`SCENT`); passwords are PBKDF2-SHA256 hashed in the Worker.
+- First visit with no users shows a one-time setup screen; confirm it with the `SYNC_KEY` secret to create the first admin.
+- Admins manage users on the Users page. Each user's data syncs to `state:<username>`.
