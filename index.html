@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Scent lab">
+<meta name="theme-color" content="#e6e8ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0c0f" media="(prefers-color-scheme: dark)">
+<title>Scent lab</title>
+<meta name="claude:search" content="A personal perfume formulation lab web app. Pick a preset formula or build your own by adjusting drops of each top, middle and base material; it calculates concentration, layer balance, warnings and scaled recipes for any bottle size. Soft biotech look with white rounded bento cards, mint glass bubbles and a layered glass flask. Also known as a fragrance formula calculator or DIY perfume blending tool.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&family=Noto+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#e6e8ec,#0a0c0f);--bg:light-dark(#f0f3f8,#111418);--card:light-dark(#ffffff,#191d23);--ink:light-dark(#1c1f24,#e9edf2);--slate:light-dark(#5b74a0,#93a9cf);--mute:light-dark(#8a92a0,#7f8896);--line:light-dark(#eceff4,#252a32);--mint:#3fbf7f;--mintl:light-dark(#e4f6ec,#18302a);--navy:light-dark(#1d2b4a,#30477a);--dark:light-dark(#232427,#060708);--warn:light-dark(#d2453b,#ff7a70);--top:#e9c46a;--mid:#5ccf9f;--base:#6b80ad}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}body{margin:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--page);color:var(--ink);font:16px/1.55 Manrope,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-height:44px}
+button{cursor:pointer;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--card);border-radius:99px}
+button,select,input{-webkit-tap-highlight-color:transparent;touch-action:manipulation}input[type=date]{-webkit-appearance:none;appearance:none;min-width:170px;text-align:start}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.page{max-width:1240px;margin:20px auto;background:var(--bg);border-radius:28px;padding:12px}
+.card{background:var(--card);border-radius:20px;padding:24px}
+.n{font-variant-numeric:tabular-nums}
+@media(min-width:641px) and (max-width:1100px){.page{margin:12px}}
+@media(max-width:640px){.page{margin:0;border-radius:0;padding:8px}.card{padding:18px;border-radius:16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+
+<style>
+.tnav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;margin-bottom:12px}
+.tnav .cell{background:var(--card);border-radius:14px;display:flex;align-items:center;padding:6px}
+.logo{white-space:nowrap;flex:none;padding:0 20px!important;font-weight:600;letter-spacing:.02em;font-size:17px;min-height:52px}
+.logo i{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 3px;background:radial-gradient(circle at 35% 30%,#fff,#9ee6c4 45%,#3fbf7f);vertical-align:-1px}
+.tabs{flex:1;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;border-radius:10px;font-size:14px;min-height:40px;white-space:nowrap;background:none;color:var(--mute)}
+.tabs button.on{background:var(--dark);color:#fff}
+.cta{flex:none;white-space:nowrap;display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border:0;padding:0 6px 0 20px;font-size:14px;min-height:52px}
+.cta i{width:38px;height:38px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font-style:normal}
+@media(max-width:640px){.tnav{display:grid;grid-template-columns:minmax(0,1fr) auto}.tabs{grid-column:1/-1;grid-row:2}}
+</style>
+<nav class="tnav">
+  <div class="cell logo">SCENT<i></i>LAB</div>
+  <div class="cell tabs" id="tabs"></div>
+  <button class="cta" id="newBtn">สูตรใหม่ <i>↗</i></button>
+</nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.hero .col{display:grid;gap:12px;grid-template-rows:1fr auto}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.big{font-weight:400;text-transform:uppercase;font-size:clamp(30px,4.4vw,44px);line-height:1.08;letter-spacing:-.02em}
+.big em{font-style:normal;color:var(--slate)}
+.intro input{border:0;background:none;padding:0;border-radius:0;min-height:0;width:100%}
+.intro input:focus{outline:none;box-shadow:0 1px 0 var(--line)}
+#fname,#fref{font:400 clamp(30px,4.4vw,44px)/1.1 Manrope,"Noto Sans Thai",sans-serif;text-transform:uppercase;letter-spacing:-.02em}
+#fref{color:var(--slate)}
+#fdesc{margin-top:18px;font-size:16px;color:var(--ink)}
+.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:22px}
+.acts button{min-height:38px;font-size:13px;padding:0 14px;color:var(--mute)}
+.acts button:hover{color:var(--ink)}
+.dots{display:flex;align-items:center;margin-bottom:14px}
+.dots span{width:56px;height:56px;border-radius:50%;border:3px solid var(--card);margin-left:-10px;display:grid;place-items:center;font-size:14px;font-weight:500;color:#fff}
+.dots span:first-child{margin-left:0}
+.dots .tot{background:#e8eefb;color:var(--slate);font-size:18px}
+.dots button{width:56px;height:56px;border-radius:50%;margin-left:-10px;border:1px solid var(--line);color:var(--mute);font-size:22px;padding:0}
+.chips p{color:var(--mute);font-size:15px}.chips p b{color:var(--ink);font-weight:500}
+.visual{position:relative;overflow:hidden;min-height:400px;padding:0;background:linear-gradient(160deg,light-dark(#f4f7f6,#1b2226),light-dark(#dfe8e4,#11181a))}
+.bub{position:absolute;border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95),rgba(205,240,226,.55) 28%,rgba(120,205,170,.28) 62%,rgba(70,160,130,.5));box-shadow:inset -6px -10px 24px rgba(40,120,95,.25),inset 6px 8px 18px rgba(255,255,255,.7),0 18px 40px rgba(40,90,75,.12)}
+.bub::after{content:"";position:absolute;left:22%;top:16%;width:22%;height:12%;border-radius:50%;background:rgba(255,255,255,.85);filter:blur(1px);transform:rotate(-30deg)}
+.waves{position:absolute;inset:0;background:repeating-linear-gradient(170deg,transparent 0 7px,light-dark(rgba(0,0,0,.035),rgba(255,255,255,.03)) 7px 8px);mask:linear-gradient(transparent 30%,#000 75%)}
+.flask{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);display:flex;flex-direction:column;align-items:center}
+.neck{width:34px;height:40px;border:1.5px solid rgba(120,150,145,.5);border-bottom:0;background:rgba(255,255,255,.35)}
+.tube{width:110px;height:250px;border:1.5px solid rgba(120,150,145,.55);border-top:0;border-radius:6px 6px 55px 55px;overflow:hidden;display:flex;flex-direction:column;background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.15) 40%,rgba(255,255,255,.45));backdrop-filter:blur(6px);box-shadow:0 30px 60px rgba(40,90,75,.15)}
+.tube div{transition:height .4s ease;box-shadow:inset 18px 0 20px rgba(255,255,255,.35)}
+.legend{position:absolute;left:18px;bottom:16px;right:18px;display:flex;gap:6px;flex-wrap:wrap}
+.legend span{background:light-dark(rgba(255,255,255,.75),rgba(20,26,30,.7));backdrop-filter:blur(8px);border-radius:99px;padding:4px 12px;font-size:13px}
+.legend b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+</style>
+<section class="hero">
+  <div class="col">
+    <div class="card intro">
+      <input id="fname" aria-label="ชื่อสูตร">
+      <input id="fref" placeholder="แรงบันดาลใจจาก" aria-label="แรงบันดาลใจ">
+      <input id="fdesc" placeholder="คาแรกเตอร์กลิ่น" aria-label="คาแรกเตอร์">
+      <div class="acts"><button id="undoBtn">↶ ย้อน</button><button id="dupBtn">ทำสำเนา</button><button id="delBtn">ลบสูตร</button></div>
+    </div>
+    <div class="card chips">
+      <div class="dots" id="dots"></div>
+      <p id="summary"></p>
+    </div>
+  </div>
+  <div class="card visual" aria-hidden="true">
+    <div class="waves"></div>
+    <div class="bub" style="width:150px;height:150px;right:-30px;top:30px"></div>
+    <div class="bub" style="width:46px;height:46px;left:16%;top:14%"></div>
+    <div class="bub" style="width:22px;height:22px;left:28%;top:62%"></div>
+    <div class="bub" style="width:90px;height:90px;left:-24px;bottom:70px"></div>
+    <div class="bub" style="width:30px;height:30px;right:24%;bottom:22%"></div>
+    <div class="flask"><div class="neck"></div><div class="tube" id="tube"></div></div>
+    <div class="legend" id="legend"></div>
+  </div>
+</section>
+
+<style>
+.sec{padding:64px 16px 22px}
+.tag{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px;margin-bottom:16px}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--mint)}
+@media(max-width:640px){.sec{padding:44px 8px 18px}}
+.work{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:12px}
+@media(max-width:960px){.work{grid-template-columns:minmax(0,1fr)}}
+.ft{width:100%;border-collapse:collapse}
+.ft td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ft tr.g td{border:0;padding:18px 4px 6px;font-size:13px;color:var(--mute)}
+.ft tr.g:first-child td{padding-top:0}
+.ld{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px}
+.mat{font-size:15px}.mat small{display:block;color:var(--mute);font-size:13px;line-height:1.3}
+.pill{display:inline-block;font-size:12px;border:1px solid currentColor;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.pill.w{color:var(--warn)}
+.st{display:flex;align-items:center;gap:4px;justify-content:flex-end}
+.st button{width:40px;min-height:40px;padding:0;font-size:18px;background:var(--bg);border:0}
+.st input{width:56px;text-align:center;min-height:40px;padding:4px;border-radius:10px;background:var(--bg);border:0}
+.pc{width:52px;text-align:right;color:var(--mute);font-size:13px}
+.rm{border:0;background:none;color:var(--mute);width:36px;padding:0;font-size:18px}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.add select{flex:1;min-width:180px;background:var(--bg);border:0}
+.add button{background:var(--bg);border:0;font-size:14px}
+#customBox{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#customBox input{flex:1;min-width:160px}
+@media(max-width:520px){.pc{display:none}.st button{width:44px;min-height:44px}.st input{width:48px;min-height:44px}.mat{font-size:14px}}
+.minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.mini{display:flex;flex-direction:column;min-height:190px}
+.mini .hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:auto;gap:8px}
+.ic{width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,light-dark(#eef2f0,#242b30));box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;color:var(--slate);flex:none}
+.ic svg{width:22px;height:22px}
+.badge{border:1px solid var(--mint);color:var(--mint);border-radius:99px;padding:2px 10px;font-size:12px;white-space:nowrap}
+.mini b{display:block;font-weight:400;font-size:30px;line-height:1.1;margin-top:18px}
+.mini span{font-size:13px;color:var(--mute)}
+.mini input{width:100px;margin-top:14px;font-size:22px;min-height:46px;background:var(--bg);border:0}
+.warns{grid-column:1/-1;display:grid;gap:8px}
+.warns p{font-size:14px;line-height:1.45;padding-left:18px;position:relative}
+.warns p::before{content:"";position:absolute;left:0;top:7px;width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.warns p.ok::before{background:var(--mint)}
+</style>
+<div class="sec"><div class="tag">สูตร</div><h2 class="big">ปรับสูตร<br><em>ทีละหยด</em></h2></div>
+<section class="work">
+  <div class="card">
+    <table class="ft"><tbody id="rows"></tbody></table>
+    <div class="add"><select id="addSel" aria-label="เพิ่มวัตถุดิบ"></select><button id="addBtn">+ เพิ่ม</button><button id="customBtn">+ วัตถุดิบใหม่</button></div>
+    <div id="customBox" hidden><input id="cName" placeholder="ชื่อวัตถุดิบ"><select id="cLayer"><option value="top">Top</option><option value="mid">Middle</option><option value="base">Base</option></select><button id="cSave" style="background:var(--dark);color:#fff;border:0">บันทึก</button></div>
+  </div>
+  <div class="minis">
+    <div class="card mini"><div class="hd"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg></div><em class="badge n" id="bDrops"></em></div><b class="n" id="sOil"></b><span>ml หัวน้ำหอม</span></div>
+    <div class="card mini"><div class="hd"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/><path d="M19 5 5 19"/></svg></div><em class="badge" id="bGrade"></em></div><b class="n" id="sConc"></b><span>ความเข้มข้น</span></div>
+    <div class="card mini"><div class="hd"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3h6M10 3v6l-5 10a1.5 1.5 0 0 0 1.4 2h11.2a1.5 1.5 0 0 0 1.4-2L14 9V3"/></svg></div></div><input id="alc" type="number" inputmode="decimal" min="0" step="0.5" class="n" aria-label="แอลกอฮอล์ ml"><span>ml แอลกอฮอล์</span></div>
+    <div class="card mini"><div class="hd"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="7" width="10" height="14" rx="3"/><path d="M10 7V4h4v3"/></svg></div></div><b class="n" id="sTotal"></b><span>ml รวมในขวด</span></div>
+    <div class="card warns" id="warns"></div>
+  </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.ctl{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:18px}
+.ctl label{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+.ctl input{width:110px;background:var(--bg);border:0}
+.sz{display:flex;gap:6px;flex-wrap:wrap}
+.sz button{min-height:40px;font-size:14px;background:var(--bg);border:0}
+.sz button.on{background:var(--dark);color:#fff}
+.out{width:100%;border-collapse:collapse;font-size:15px}
+.out td{padding:8px 0;border-bottom:1px solid var(--line)}
+.out td:last-child{text-align:right}
+.out tr.s td{font-weight:600;border-bottom:0}
+.out tr.s:first-of-type td{border-top:1px solid var(--ink)}
+.bars{display:grid;gap:22px;margin-top:6px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 48px;gap:12px;align-items:center;font-size:14px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--bg);position:relative}
+.bar i u{position:absolute;top:-4px;bottom:-4px;border-left:1px dashed var(--mute);border-right:1px dashed var(--mute);opacity:.6}
+.bar i b{display:block;height:100%;border-radius:5px;transition:width .4s}
+.bar .n{text-align:right}
+.note{font-size:13px;color:var(--mute);margin-top:22px}
+</style>
+<div class="sec"><div class="tag">ขยายสูตร</div><h2 class="big">ทำขวดจริง<br><em>ตามขนาดที่ต้องการ</em></h2></div>
+<section class="two">
+  <div class="card">
+    <div class="ctl"><div class="sz" id="sizes"></div><label>ขนาด ml<input id="tMl" type="number" inputmode="decimal" min="1" class="n" value="30"></label><label>ความเข้มข้น %<input id="tConc" type="number" inputmode="decimal" min="1" max="40" class="n" value="20"></label></div>
+    <table class="out" id="scaled"></table>
+  </div>
+  <div class="card">
+    <h3 style="font-weight:500;font-size:18px;margin-bottom:20px">สมดุลชั้นกลิ่น</h3>
+    <div class="bars" id="bars"></div>
+    <p class="note">เส้นประคือช่วงที่เหมาะกับอากาศร้อน: Top 15–30%, Middle 25–40%, Base 35–50%</p>
+  </div>
+</section>
+
+<style>
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.shop .card{padding:20px}
+.shop h3{font-weight:500;font-size:17px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.shop h3 span{font-size:13px;color:var(--mute);font-weight:400}
+.it{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:start}
+.it:last-child{border-bottom:0}
+.it input{width:22px;height:22px;min-height:0;margin:11px;accent-color:var(--mint)}
+.it b{font-weight:500;font-size:15px}
+.it.done b{text-decoration:line-through;color:var(--mute)}
+.it .q{color:var(--mute);font-size:13px;margin-left:6px}
+.it .pr{font-size:11px;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px;border:1px solid}
+.pr.must{color:var(--warn)}.pr.rec{color:var(--slate)}
+.it a{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--mint);text-decoration:none;min-height:32px}
+.it small{display:block;color:var(--mute);font-size:13px;line-height:1.4}
+.prog{display:flex;align-items:center;gap:14px;margin-top:8px;color:var(--mute);font-size:15px}
+.prog i{flex:1;max-width:280px;height:8px;border-radius:4px;background:var(--card);overflow:hidden}
+.prog i b{display:block;height:100%;background:var(--mint);transition:width .3s}
+</style>
+<div class="sec"><div class="tag">ช้อปปิ้งลิสต์</div><h2 class="big">ของที่ต้องซื้อ<br><em>ทั้งหมดในช้อปปี้</em></h2><div class="prog"><i><b id="progBar"></b></i><span id="progTxt" class="n"></span></div></div>
+<section class="shop" id="shop"></section>
+
+<style>
+.logrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:64px}
+@media(max-width:760px){.logrow{grid-template-columns:minmax(0,1fr)}}
+.dk{background:var(--dark);color:#f2f4f7;display:flex;flex-direction:column;gap:18px;min-height:440px}
+.dk label{display:grid;gap:6px;font-size:13px;color:#8d939c}
+.dk input,.dk textarea{background:#2e3034;border:0;color:#f2f4f7;color-scheme:dark}
+.dk textarea{min-height:120px;resize:vertical;width:100%}
+.dk .row{display:flex;gap:10px;flex-wrap:wrap}
+.dk .say{margin-top:auto;font-size:clamp(24px,3vw,30px);line-height:1.2;font-weight:400}
+.dk .say em{font-style:normal;color:#8fd9b6}
+.glass{position:relative;overflow:hidden;min-height:440px;padding:0;background:linear-gradient(150deg,light-dark(#e3ebe7,#141c1d),light-dark(#cfdcd6,#0d1314))}
+</style>
+<section class="logrow">
+  <div class="card dk">
+    <div class="tag" style="margin:0;color:#8d939c">บันทึกการทำ</div>
+    <div class="row"><label>วันที่ผสม<input id="made" type="date"></label><label>บ่ม (สัปดาห์)<input id="weeks" type="number" inputmode="decimal" min="1" max="12" class="n" style="width:90px"></label></div>
+    <label>โน้ตหลังดม<textarea id="notes" placeholder="เช่น วันที่ 3 ส้มหายเร็ว ลองเพิ่ม musk อีก 2 หยด"></textarea></label>
+    <p class="say" id="ready"></p>
+  </div>
+  <div class="card glass" aria-hidden="true">
+    <div class="bub" style="width:240px;height:240px;left:22%;top:26%"></div>
+    <div class="bub" style="width:90px;height:90px;left:12%;top:8%"></div>
+    <div class="bub" style="width:300px;height:300px;right:-140px;top:-60px;opacity:.7"></div>
+    <div class="bub" style="width:120px;height:120px;left:36%;bottom:-40px"></div>
+    <div class="bub" style="width:28px;height:28px;right:20%;top:58%"></div>
+    <div class="bub" style="width:160px;height:160px;left:-80px;bottom:60px;opacity:.6"></div>
+  </div>
+</section>
+
+<style>
+.bk{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
+@media(max-width:860px){.bk{grid-template-columns:minmax(0,1fr)}}
+.bk p{color:var(--mute);font-size:15px;margin-top:8px}
+.bk textarea{width:100%;min-height:110px;font-size:13px;background:var(--bg);border:0;resize:vertical}
+.bk .acts{margin-top:14px}
+footer{padding:28px 16px 16px;color:var(--mute);font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+</style>
+<section class="card bk">
+  <div><h3 style="font-weight:500;font-size:18px">สำรองและย้ายข้อมูล</h3><p>สูตรเก็บอยู่ในเบราว์เซอร์นี้เท่านั้น ก่อนย้ายเครื่องหรือย้ายเว็บ ให้คัดลอก JSON ไปเก็บ แล้ววางกลับที่ปลายทาง</p>
+  <div class="acts"><button id="copyBtn">คัดลอก JSON</button><button id="importBtn">นำเข้า</button><button id="resetBtn">คืนค่า preset</button></div><p id="ioMsg"></p></div>
+  <textarea id="io" placeholder="วาง JSON ที่นี่" aria-label="JSON"></textarea>
+</section>
+<footer><span>by SUNN.</span><span>1 หยด ≈ 0.05 ml · Ambroxan ในสูตรคือแบบละลาย 10%</span></footer>
+</div>
+
+<script>
+{
+const L={top:{n:'Top',c:'var(--top)'},mid:{n:'Middle',c:'var(--mid)'},base:{n:'Base',c:'var(--base)'}};
+const LIB0=[
+ {id:'bergamot',n:'Bergamot FCF',l:'top'},{id:'mandarin',n:'Mandarin',l:'top'},{id:'petitgrain',n:'Petitgrain',l:'top'},
+ {id:'cardamom',n:'Cardamom',l:'top',s:3,h:'กลิ่นแรง'},
+ {id:'neroli',n:'Neroli / Orange blossom',l:'mid'},{id:'hedione',n:'Hedione',l:'mid',h:'มะลิโปร่ง ช่วยให้นุ่ม'},{id:'greentea',n:'Green tea',l:'mid'},
+ {id:'ambroxan',n:'Ambroxan 10%',l:'base',h:'ละลาย 10% แล้ว'},{id:'isoe',n:'Iso E Super',l:'base',s:10},{id:'musk',n:'White musk',l:'base'},
+ {id:'benzoin',n:'Benzoin',l:'base'},{id:'vetiver',n:'Vetiver',l:'base',s:3,h:'กลิ่นแรง'},{id:'patchouli',n:'Patchouli',l:'base',s:3,h:'กลิ่นแรง'}
+];
+const PRE=[
+ {id:'p1',name:'Second Skin',ref:'Another 13',desc:'มัสก์ใสติดผิว ติดทนสุด',alc:7,items:[['bergamot',3],['petitgrain',1],['neroli',2],['hedione',6],['ambroxan',12],['isoe',8],['musk',8]]},
+ {id:'p2',name:'White Sun',ref:'Soleil Neige',desc:'ส้มหวาน อุ่น สว่าง',alc:7,items:[['bergamot',5],['mandarin',2],['neroli',7],['hedione',4],['ambroxan',6],['isoe',3],['musk',8],['benzoin',5]]},
+ {id:'p3',name:'Mountain Tea',ref:'Thé Yulong',desc:'ชา ส้มเขียว สดสุด',alc:7,items:[['bergamot',3],['mandarin',4],['petitgrain',3],['cardamom',1],['neroli',4],['hedione',3],['greentea',7],['ambroxan',1],['isoe',5],['musk',7],['vetiver',2]]},
+ {id:'p4',name:'Blossom Woods',ref:'MYSLF',desc:'ดอกส้ม ไม้ แมนสุด',alc:7,items:[['bergamot',6],['cardamom',1],['neroli',9],['hedione',3],['ambroxan',7],['isoe',5],['musk',6],['patchouli',3]]}
+];
+const KEY='scentlab.v1';
+const clone=o=>JSON.parse(JSON.stringify(o));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const fresh=()=>({lib:clone(LIB0),forms:PRE.map(p=>({...clone(p),notes:'',made:'',weeks:4})),cur:'p1',dropMl:0.05});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.forms||!S.forms.length)S=fresh();
+let hist=[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();$('undoBtn').disabled=false};
+const F=()=>S.forms.find(f=>f.id===S.cur)||S.forms[0];
+const mat=id=>S.lib.find(m=>m.id===id)||{id,n:id,l:'mid'};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('en-US',{maximumFractionDigits:d});
+const grade=c=>c>=.2?'EDP':c>=.15?'EDP อ่อน':c>=.05?'EDT':'อ่อนมาก';
+
+function calc(f){
+  const tot=f.items.reduce((a,[,d])=>a+(+d||0),0), lay={top:0,mid:0,base:0};
+  f.items.forEach(([id,d])=>lay[mat(id).l]+=(+d||0));
+  const oil=tot*S.dropMl, alc=+f.alc||0;
+  return {tot,lay,oil,alc,conc:oil+alc?oil/(oil+alc):0};
+}
+function readyInfo(f){
+  if(!f.made)return null;
+  const d=new Date(f.made+'T00:00:00');d.setDate(d.getDate()+7*(+f.weeks||4));
+  return {d,left:Math.ceil((d-new Date(today()+'T00:00:00'))/864e5)};
+}
+const thDate=d=>d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
+
+function renderTabs(){$('tabs').innerHTML=S.forms.map(f=>`<button data-id="${esc(f.id)}" class="${f.id===S.cur?'on':''}">${esc(f.name||'ไม่มีชื่อ')}</button>`).join('')}
+function renderAddSel(){
+  const used=new Set(F().items.map(i=>i[0]));
+  $('addSel').innerHTML='<option value="">เลือกวัตถุดิบ…</option>'+['top','mid','base'].map(l=>`<optgroup label="${L[l].n}">`+S.lib.filter(m=>m.l===l&&!used.has(m.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.n)}</option>`).join('')+'</optgroup>').join('');
+}
+function renderRows(){
+  const f=F(),c=calc(f);let h='';
+  ['top','mid','base'].forEach(l=>{
+    const its=f.items.map((it,i)=>[it,i]).filter(([it])=>mat(it[0]).l===l);
+    if(!its.length)return;
+    h+=`<tr class="g"><td colspan="4"><span class="ld" style="background:${L[l].c}"></span>${L[l].n} · <span class="n">${c.lay[l]}</span> หยด</td></tr>`;
+    its.forEach(([[id,d],i])=>{const m=mat(id),over=m.s&&d>m.s;
+      h+=`<tr><td class="mat">${esc(m.n)}${over?'<span class="pill w">ฉุน</span>':''}${m.h?`<small>${esc(m.h)}</small>`:''}</td>
+      <td><div class="st"><button data-a="dec" data-i="${i}" aria-label="ลด">−</button><input class="n" type="number" inputmode="decimal" min="0" value="${+d||0}" data-a="set" data-i="${i}" aria-label="${esc(m.n)} หยด"><button data-a="inc" data-i="${i}" aria-label="เพิ่ม">+</button></div></td>
+      <td class="pc n">${c.tot?fmt(d/c.tot*100,0):0}%</td><td><button class="rm" data-a="rm" data-i="${i}" aria-label="ลบ">×</button></td></tr>`});
+  });
+  $('rows').innerHTML=h||'<tr><td style="color:var(--mute);padding:20px 4px">ยังไม่มีวัตถุดิบ เพิ่มจากด้านล่างได้เลย</td></tr>';
+}
+function renderStats(){
+  const f=F(),c=calc(f),p=l=>c.tot?c.lay[l]/c.tot*100:0;
+  $('bDrops').textContent=c.tot+' หยด';$('sOil').textContent=fmt(c.oil,2);
+  $('sConc').textContent=fmt(c.conc*100,1)+'%';$('bGrade').textContent=grade(c.conc);
+  $('sTotal').textContent=fmt(c.oil+c.alc,1);
+  const total=c.oil+c.alc||1;
+  $('tube').innerHTML=[['rgba(255,255,255,.08)',c.alc],[L.top.c,c.lay.top*S.dropMl],[L.mid.c,c.lay.mid*S.dropMl],[L.base.c,c.lay.base*S.dropMl]].map(([col,v])=>`<div style="height:${v/total*100}%;background:${col};opacity:.85"></div>`).join('');
+  $('legend').innerHTML=['top','mid','base'].map(l=>`<span><b style="background:${L[l].c}"></b>${L[l].n} <span class="n">${fmt(p(l),0)}%</span></span>`).join('')+`<span>แอลกอฮอล์ <span class="n">${fmt(c.alc,1)} ml</span></span>`;
+  $('dots').innerHTML=['top','mid','base'].map(l=>`<span style="background:${L[l].c}" class="n">${c.lay[l]}</span>`).join('')+`<span class="tot n">${c.tot}</span><button id="dotAdd" aria-label="เพิ่มวัตถุดิบ">+</button>`;
+  const r=readyInfo(f);
+  $('summary').innerHTML=`<b>${f.items.length} วัตถุดิบ</b> · Top ${fmt(p('top'),0)}% · Middle ${fmt(p('mid'),0)}% · Base ${fmt(p('base'),0)}%`+(r?` · ${r.left>0?'บ่มอีก '+r.left+' วัน':'บ่มครบแล้ว'}`:'');
+  const w=[];
+  if(c.tot){
+    if(p('base')<30)w.push(`Base ${fmt(p('base'),0)}% น้อยไป อาจไม่ติดทนในอากาศร้อน ลองเพิ่ม musk หรือ ambroxan`);
+    if(p('top')>35)w.push(`Top ${fmt(p('top'),0)}% เยอะไป ส้มระเหยเร็ว กลิ่นจะหายไวในอากาศร้อน`);
+    f.items.forEach(([id,d])=>{const m=mat(id);if(m.s&&d>m.s)w.push(`${m.n} ${d} หยด เกินแนะนำ (≤${m.s}) อาจฉุน`)});
+    if(c.conc>.26)w.push(`เข้มข้น ${fmt(c.conc*100,0)}% สูงไป อากาศร้อนจะฉุน ให้เติมแอลกอฮอล์`);
+    if(c.conc<.12&&c.alc)w.push(`เข้มข้น ${fmt(c.conc*100,0)}% อ่อนไป จะติดทนน้อย`);
+  }
+  $('warns').innerHTML=c.tot?(w.length?w.map(t=>`<p>${esc(t)}</p>`).join(''):'<p class="ok">สมดุลดี เหมาะกับอากาศร้อน ไม่ฉุน</p>'):'<p class="ok">เพิ่มวัตถุดิบเพื่อเริ่ม</p>';
+  const rng={top:[15,30],mid:[25,40],base:[35,50]};
+  $('bars').innerHTML=['top','mid','base'].map(l=>`<div class="bar"><span>${L[l].n}</span><i><u style="left:${rng[l][0]}%;width:${rng[l][1]-rng[l][0]}%"></u><b style="width:${Math.min(100,p(l))}%;background:${L[l].c}"></b></i><span class="n">${fmt(p(l),0)}%</span></div>`).join('');
+}
+function renderScale(){
+  const f=F(),c=calc(f),ml=+$('tMl').value||0,cc=(+$('tConc').value||0)/100;
+  $('sizes').innerHTML=[10,30,50,100].map(v=>`<button data-ml="${v}" class="${ml===v?'on':''}">${v} ml</button>`).join('');
+  if(!c.tot){$('scaled').innerHTML='';return}
+  const oilMl=ml*cc,k=oilMl/S.dropMl/c.tot;let rows='',sum=0;
+  ['top','mid','base'].forEach(l=>f.items.filter(([id])=>mat(id).l===l).forEach(([id,d])=>{const n=Math.round(d*k);sum+=n;rows+=`<tr><td><span class="ld" style="background:${L[l].c}"></span>${esc(mat(id).n)}</td><td class="n">${n} หยด</td></tr>`}));
+  $('scaled').innerHTML=rows+`<tr class="s"><td>หัวน้ำหอมรวม</td><td class="n">${sum} หยด · ${fmt(sum*S.dropMl,2)} ml</td></tr><tr class="s"><td>แอลกอฮอล์</td><td class="n">${fmt(ml-oilMl,1)} ml</td></tr>`;
+}
+function renderLog(){
+  const f=F(),r=readyInfo(f);
+  $('made').value=f.made||'';$('weeks').value=f.weeks||4;$('notes').value=f.notes||'';
+  $('ready').innerHTML=r?`พร้อมใช้<br><em>${thDate(r.d)}</em>`+(r.left>0?`<br>อีก <span class="n">${r.left}</span> วัน`:'<br>บ่มครบแล้ว'):'บ่มยิ่งนาน<br><em>กลิ่นแอลกอฮอล์ยิ่งหาย</em>';
+}
+const SHOP=[
+ ['แอลกอฮอล์',[['alc','เอทานอล 95% food grade','1 ลิตร','ethyl alcohol 95% food grade','must','เช่น Chemrich ฉลากต้องมี food grade และ fragrance free ห้ามแบบ denatured หรือที่ผสมมัสก์มาแล้ว']]],
+ ['Top',[['s_berg','Bergamot FCF','10 ml','bergamot FCF essential oil','must','ต้องเป็นแบบ FCF จะไม่ทำให้ผิวไวต่อแดด'],['s_mand','Mandarin','10 ml','mandarin essential oil','must',''],['s_petit','Petitgrain','10 ml','petitgrain essential oil','must',''],['s_card','Cardamom','5–10 ml','cardamom essential oil','rec','กลิ่นแรง ใช้แค่ 1 หยดต่อสูตร']]],
+ ['Middle',[['s_ner','Neroli / Orange blossom','5–10 ml','neroli oil','must','แพงสุดในลิสต์ ถ้างบจำกัดใช้แบบ fragrance oil ไปก่อน'],['s_hed','Hedione','10 g','hedione','must','กลิ่นมะลิโปร่ง ช่วยให้สูตรนุ่ม'],['s_tea','Green tea','10 ml','green tea fragrance oil','must','ใช้ในสูตร Mountain Tea']]],
+ ['Base',[['s_amb','Ambroxan','5 g','ambroxan','must','เป็นผลึก ต้องละลายในแอลกอฮอล์ให้เป็น 10% ก่อนใช้'],['s_iso','Iso E Super','30 g','iso e super','must',''],['s_musk','White musk','10–30 g','habanolide','must','ถ้าหา habanolide ไม่เจอ ให้ค้น galaxolide หรือ white musk fragrance oil'],['s_benz','Benzoin','10 ml','benzoin resinoid','rec','ใช้ในสูตร White Sun'],['s_vet','Vetiver','5–10 ml','vetiver essential oil','rec','ใช้ในสูตร Mountain Tea'],['s_pat','Patchouli','5–10 ml','patchouli essential oil','rec','ใช้ในสูตร Blossom Woods']]],
+ ['อุปกรณ์',[['e_spray','ขวดสเปรย์แก้วสีชา 10 ml','8 ใบ','ขวดสเปรย์แก้ว 10ml สีชา','must','เลือกร้านที่รีวิวว่าละอองละเอียด'],['e_drop','ขวดหยดแก้ว 5 ml','8 ใบ','ขวดหยดแก้ว 5ml','must','ใส่ ambroxan 10% และแบ่งหัวน้ำหอม'],['e_beak','บีกเกอร์แก้ว 25 ml','3 ใบ','บีกเกอร์แก้ว 25ml','must',''],['e_pip','หลอดหยดแก้ว','15 อัน','หลอดหยดแก้ว','must','1 หลอดต่อ 1 กลิ่น กลิ่นจะไม่ปนกัน'],['e_syr','ไซริงค์ 10 ml ไม่มีเข็ม','2 อัน','ไซริงค์ 10ml ไม่มีเข็ม','must','ไว้ตวงแอลกอฮอล์'],['e_scale','ตาชั่งดิจิทัล 0.01 g','1 เครื่อง','ตาชั่งดิจิตอล 0.01g','rec','ชั่ง ambroxan และทำสูตรซ้ำได้แม่นกว่านับหยด'],['e_blot','กระดาษเทสกลิ่น','100 แผ่น','กระดาษเทสน้ำหอม','must',''],['e_filter','กระดาษกรองกาแฟ','1 แพ็ก','กระดาษกรองกาแฟ','rec','กรองตอนแช่เย็น น้ำหอมจะใส ไม่ขุ่น'],['e_fun','กรวยเล็ก แก้วหรือสแตนเลส','2 อัน','กรวยเล็ก ขวดน้ำหอม','must',''],['e_glove','ถุงมือไนไตรล์','1 กล่อง','ถุงมือไนไตรล์','rec',''],['e_label','สติกเกอร์ฉลาก + ปากกากันน้ำ','1 ชุด','สติกเกอร์ฉลากเปล่า','must','เขียนชื่อสูตรกับวันที่ทำ']]]
+];
+function renderShop(){
+  if(!S.shop)S.shop={};
+  let all=0,done=0;
+  $('shop').innerHTML=SHOP.map(([cat,its])=>{
+    const d=its.filter(i=>S.shop[i[0]]).length;all+=its.length;done+=d;
+    return `<div class="card"><h3>${esc(cat)}<span class="n">${d}/${its.length}</span></h3>`+its.map(([id,n,q,kw,pr,note])=>`<label class="it${S.shop[id]?' done':''}"><input type="checkbox" data-shop="${id}" ${S.shop[id]?'checked':''} aria-label="${esc(n)}"><div><b>${esc(n)}</b><span class="q">${esc(q)}</span><span class="pr ${pr}">${pr==='must'?'จำเป็น':'แนะนำ'}</span><br><a href="https://shopee.co.th/search?keyword=${encodeURIComponent(kw)}" target="_blank" rel="noopener">ค้นในช้อปปี้: ${esc(kw)} ↗</a>${note?`<small>${esc(note)}</small>`:''}</div></label>`).join('')+'</div>';
+  }).join('');
+  $('progBar').style.width=(all?done/all*100:0)+'%';$('progTxt').textContent=`ซื้อแล้ว ${done}/${all}`;
+}
+$('shop').addEventListener('change',e=>{const id=e.target.dataset.shop;if(!id)return;S.shop[id]=e.target.checked;renderShop();save()});
+function renderHead(){const f=F();$('fname').value=f.name||'';$('fref').value=f.ref||'';$('fdesc').value=f.desc||'';$('alc').value=f.alc;$('undoBtn').disabled=!hist.length}
+function all(){renderShop();renderTabs();renderHead();renderRows();renderAddSel();renderStats();renderScale();renderLog();save()}
+function live(){renderRows();renderStats();renderScale();save()}
+
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cur=b.dataset.id;all()});
+$('rows').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const f=F(),i=+b.dataset.i;snap();
+  if(b.dataset.a==='inc')f.items[i][1]=(+f.items[i][1]||0)+1;
+  if(b.dataset.a==='dec')f.items[i][1]=Math.max(0,(+f.items[i][1]||0)-1);
+  if(b.dataset.a==='rm'){f.items.splice(i,1);renderAddSel()}
+  live();
+});
+$('rows').addEventListener('focusin',e=>{if(e.target.dataset.a==='set')snap()});
+$('rows').addEventListener('input',e=>{const t=e.target;if(t.dataset.a!=='set')return;F().items[+t.dataset.i][1]=Math.max(0,Math.round(+t.value||0));renderStats();renderScale();save()});
+$('rows').addEventListener('change',e=>{if(e.target.dataset.a==='set')renderRows()});
+$('dots').addEventListener('click',e=>{if(e.target.id==='dotAdd'){$('addSel').scrollIntoView({block:'center'});$('addSel').focus()}});
+$('addBtn').addEventListener('click',()=>{const v=$('addSel').value;if(!v)return;snap();F().items.push([v,1]);live();renderAddSel()});
+$('customBtn').addEventListener('click',()=>{const b=$('customBox');b.hidden=!b.hidden;if(!b.hidden)$('cName').focus()});
+$('cSave').addEventListener('click',()=>{const n=$('cName').value.trim();if(!n)return;snap();const id='c_'+uid();S.lib.push({id,n,l:$('cLayer').value});F().items.push([id,1]);$('cName').value='';$('customBox').hidden=true;live();renderAddSel()});
+['fname','fref','fdesc'].forEach(k=>{$(k).addEventListener('focus',snap);$(k).addEventListener('input',e=>{F()[{fname:'name',fref:'ref',fdesc:'desc'}[k]]=e.target.value;if(k==='fname')renderTabs();save()})});
+$('alc').addEventListener('focus',snap);
+$('alc').addEventListener('input',e=>{F().alc=Math.max(0,+e.target.value||0);renderStats();save()});
+$('newBtn').addEventListener('click',()=>{snap();const id=uid();S.forms.push({id,name:'สูตรใหม่',ref:'',desc:'',alc:7,items:[],notes:'',made:'',weeks:4});S.cur=id;all();$('fname').select()});
+$('dupBtn').addEventListener('click',()=>{snap();const f=clone(F());f.id=uid();f.name=(f.name||'')+' 2';f.made='';S.forms.splice(S.forms.indexOf(F())+1,0,f);S.cur=f.id;all()});
+let delArm=0;
+$('delBtn').addEventListener('click',()=>{
+  if(S.forms.length<2)return;
+  if(!delArm){delArm=1;$('delBtn').textContent='กดอีกครั้งเพื่อลบ';setTimeout(()=>{delArm=0;$('delBtn').textContent='ลบสูตร'},2500);return}
+  delArm=0;$('delBtn').textContent='ลบสูตร';snap();const i=S.forms.indexOf(F());S.forms.splice(i,1);S.cur=S.forms[Math.max(0,i-1)].id;all();
+});
+const undo=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());all()};
+$('undoBtn').addEventListener('click',undo);
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
+$('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tMl').value=b.dataset.ml;renderScale()});
+$('tMl').addEventListener('input',renderScale);$('tConc').addEventListener('input',renderScale);
+$('made').addEventListener('change',e=>{F().made=e.target.value;renderLog();renderStats();save()});
+$('weeks').addEventListener('input',e=>{F().weeks=+e.target.value||4;renderLog();renderStats();save()});
+$('notes').addEventListener('input',e=>{F().notes=e.target.value;save()});
+const msg=t=>{$('ioMsg').textContent=t};
+$('copyBtn').addEventListener('click',async()=>{const t=JSON.stringify(S,null,1);$('io').value=t;try{await navigator.clipboard.writeText(t);msg('คัดลอกแล้ว')}catch(e){$('io').select();msg('คัดลอกอัตโนมัติไม่ได้ ข้อความอยู่ในช่องแล้ว กดคัดลอกเองได้เลย')}});
+$('importBtn').addEventListener('click',()=>{try{const d=JSON.parse($('io').value);if(!d.forms||!d.lib)throw 0;snap();S=d;if(!S.dropMl)S.dropMl=0.05;all();msg('นำเข้าแล้ว '+S.forms.length+' สูตร')}catch(e){msg('JSON ไม่ถูกต้อง')}});
+let rArm=0;
+$('resetBtn').addEventListener('click',()=>{
+  if(!rArm){rArm=1;$('resetBtn').textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{rArm=0;$('resetBtn').textContent='คืนค่า preset'},3000);return}
+  rArm=0;$('resetBtn').textContent='คืนค่า preset';snap();
+  LIB0.forEach(m=>{if(!S.lib.find(x=>x.id===m.id))S.lib.push(clone(m))});
+  PRE.forEach(p=>{const i=S.forms.findIndex(f=>f.id===p.id);if(i<0)S.forms.push({...clone(p),notes:'',made:'',weeks:4});else S.forms[i]={...S.forms[i],...clone(p)}});
+  all();msg('คืนค่า preset แล้ว กด ↶ ย้อน ได้ถ้าเปลี่ยนใจ');
+});
+all();
+}
+</script>
+</body>
+</html>
