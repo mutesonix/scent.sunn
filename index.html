@@ -747,7 +747,7 @@ $('useLocal').addEventListener('click',async()=>{pending=null;$('skChoice').hidd
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 window.addEventListener('online',()=>pull());
 setSt(syncKey?'กำลังซิงก์…':'ยังไม่ได้เชื่อม');
-lastSer=ser(S);
+if(!S.shop)S.shop={};lastSer=ser(S);
 all();
 if(syncKey)pull(true);
 }
