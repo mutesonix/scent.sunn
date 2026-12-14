@@ -133,7 +133,7 @@ body.locked .bnav{display:none}
 @media(max-width:640px){.tnav{display:grid;grid-template-columns:minmax(0,1fr) auto auto}.tabs{grid-column:1/-1;grid-row:2}}
 </style>
 <nav class="tnav">
-  <a class="cell logo" href="#home" aria-label="sunn.rae"><img src="/icons/logo.svg" alt="sunn.rae" width="155" height="26"></a>
+  <a class="cell logo" href="#home" aria-label="sunn.rae"><img src="/icons/logo.svg" alt="sunn.rae" width="159" height="26"></a>
   <span></span>
   <a class="cell who" id="who" href="#sync" hidden></a>
   <button class="cell lang" id="langBtn" type="button" aria-label="Language">EN</button>
@@ -1142,7 +1142,7 @@ function labelData(f){
   return {name:(f.name||'untitled').toUpperCase(),n:f.items.length,g,dd,lot:`SR-${String(i+1).padStart(2,'0')}·${String(hash(f.id)%9000+1000)}`,who:(ME&&(ME.name||ME.u)||'sunn.rae').toLowerCase(),vol,pct:Math.round(conc*100),notes};
 }
 function wrapName(t,max){const w=t.split(/\s+/),out=[];if(w.length>1&&/^\d+$/.test(w[w.length-1]))w.splice(-2,2,w[w.length-2]+' '+w[w.length-1]);let cur='';w.forEach(x=>{if(cur&&(cur+' '+x).length>max){out.push(cur);cur=x}else cur=cur?cur+' '+x:x});if(cur)out.push(cur);return out.slice(0,3)}
-const LOGO={lockup:{src:'/icons/logo.svg',r:469.1/75.6},mark:{src:'/icons/mark.svg',r:206.7/67.6},word:{src:'/icons/wordmark.svg',r:248.5/45.8}};
+const LOGO={lockup:{src:'/icons/logo.svg',r:461.9/75.6},mark:{src:'/icons/mark.svg',r:206.7/67.6},word:{src:'/icons/wordmark.svg',r:241.3/45.8}};
 const LAYOUT=['vertical','centered','bleed','footer'];// per bottle: 01 square · 02 bowl · 03 round · 04 facet
 function labelSVG(f,bi,o={}){
   const B=BOT[bi],R=+(100*B.h/B.w).toFixed(2),D=labelData(f),ink='#1f2a22',MO="'IBM Plex Mono',ui-monospace,monospace",lg=k=>(o.logos&&o.logos[k])||LOGO[k].src,lay=o.layout||LAYOUT[bi];
