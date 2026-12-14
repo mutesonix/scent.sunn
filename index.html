@@ -53,6 +53,29 @@ h1,h2,h3,p{margin:0}
 </nav>
 
 <style>
+.today{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+@media(max-width:760px){.today{grid-template-columns:minmax(0,1fr)}}
+.today h3{font-weight:500;font-size:16px;display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}
+.today h3 span{color:var(--mute);font-weight:400;font-size:13px}
+.task{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.task small{display:block;color:var(--mute);font-size:13px}
+.task .late{color:var(--warn)}
+.chk{width:24px;height:24px;min-height:24px;border-radius:50%;padding:0;border:1.5px solid var(--mute);background:none;display:grid;place-items:center;font-size:12px;color:#fff}
+.chk:hover{border-color:var(--mint)}
+.chk.on{background:var(--mint);border-color:var(--mint)}
+.ev{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:1px}
+.tipday{background:var(--mintl)}
+.tipday .tag{margin-bottom:10px}
+.tipday b{display:block;font-weight:500;font-size:17px;margin-bottom:6px}
+.tipday p{font-size:15px;color:#3d4a44}
+.muted{color:var(--mute);font-size:14px}
+</style>
+<section class="today">
+  <div class="card" id="todayList"></div>
+  <div class="card tipday"><div class="tag">เคล็ดลับวันนี้</div><div id="tipDay"></div></div>
+</section>
+
+<style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .hero .col{display:grid;gap:16px;grid-template-rows:1fr auto}
 @media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -66,6 +89,7 @@ h1,h2,h3,p{margin:0}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:32px}
 .acts button{min-height:30px;font-size:12px;padding:0 12px;color:var(--mute)}
 .acts button:hover{color:var(--ink)}
+.acts button.pri{background:var(--dark);border-color:var(--dark);color:#fff}
 .dots{display:flex;align-items:center;margin-bottom:14px}
 .dots span{width:46px;height:46px;border-radius:50%;border:3px solid var(--card);margin-left:-10px;display:grid;place-items:center;font-size:14px;font-weight:500;color:#fff}
 .dots span:first-child{margin-left:0}
@@ -90,7 +114,7 @@ h1,h2,h3,p{margin:0}
       <input id="fname" aria-label="ชื่อสูตร">
       <input id="fref" placeholder="แรงบันดาลใจจาก" aria-label="แรงบันดาลใจ">
       <input id="fdesc" placeholder="คาแรกเตอร์กลิ่น" aria-label="คาแรกเตอร์">
-      <div class="acts"><button id="undoBtn">↶ ย้อน</button><button id="dupBtn">ทำสำเนา</button><button id="delBtn">ลบสูตร</button></div>
+      <div class="acts"><button id="mixBtn" class="pri">ผสมสูตรนี้</button><button id="undoBtn">↶ ย้อน</button><button id="dupBtn">ทำสำเนา</button><button id="delBtn">ลบสูตร</button></div>
     </div>
     <div class="card chips">
       <div class="dots" id="dots"></div>
@@ -134,6 +158,7 @@ h1,h2,h3,p{margin:0}
 .add button{background:var(--bg);border:0;font-size:13px}
 #customBox{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #customBox input{flex:1;min-width:160px}
+.fnote{display:grid;gap:6px;font-size:13px;color:var(--mute);margin-top:26px}.fnote textarea{background:var(--bg);border:0;min-height:70px;resize:vertical;width:100%}
 @media(max-width:520px){.pc{display:none}.st button{width:32px;min-height:32px}.st input{width:42px;min-height:32px}.mat{font-size:14px}}
 .minis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-content:start}
 .mini{display:flex;flex-direction:column;min-height:200px}
@@ -155,6 +180,7 @@ h1,h2,h3,p{margin:0}
     <table class="ft"><tbody id="rows"></tbody></table>
     <div class="add"><select id="addSel" aria-label="เพิ่มวัตถุดิบ"></select><button id="addBtn">+ เพิ่ม</button><button id="customBtn">+ วัตถุดิบใหม่</button></div>
     <div id="customBox" hidden><input id="cName" placeholder="ชื่อวัตถุดิบ"><select id="cLayer"><option value="top">Top</option><option value="mid">Middle</option><option value="base">Base</option></select><button id="cSave" style="background:var(--dark);color:#fff;border:0">บันทึก</button></div>
+    <label class="fnote">โน้ตสูตร<textarea id="notes" placeholder="เช่น อยากลองเพิ่ม musk อีก 2 หยดในขวดหน้า"></textarea></label>
   </div>
   <div class="minis">
     <div class="card mini"><div class="hd"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg></div><em class="badge n" id="bDrops"></em></div><b class="n" id="sOil"></b><span>ml หัวน้ำหอม</span></div>
@@ -201,6 +227,90 @@ h1,h2,h3,p{margin:0}
 </section>
 
 <style>
+.batches{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.bt{display:flex;flex-direction:column;gap:18px}
+.bt .hd{display:flex;gap:18px;align-items:center}
+.ring{flex:none;width:96px;height:96px;position:relative}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
+.ring b{font-weight:500;font-size:24px}.ring span{font-size:11px;color:var(--mute)}
+.bt h3{font-weight:500;font-size:19px;line-height:1.2}
+.bt .meta{font-size:13px;color:var(--mute);margin-top:4px}
+.phase{font-size:14px;background:var(--bg);border-radius:12px;padding:10px 14px;line-height:1.45}
+.phase b{font-weight:500}
+.tl{display:flex;align-items:center;gap:0;margin:4px 2px 0}
+.tl i{flex:1;height:2px;background:var(--line)}
+.tl i.f{background:var(--mint)}
+.tl span{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--card);flex:none}
+.tl span.f{background:var(--mint);border-color:var(--mint)}
+.tl span.now{border-color:var(--mint)}
+.tll{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
+.bacts{display:flex;gap:6px;flex-wrap:wrap}
+.bacts button{min-height:30px;font-size:12px;padding:0 12px;background:var(--bg);border:0}
+.jr{display:grid;gap:10px}
+.jr form{display:grid;gap:8px}
+.stars{display:flex;gap:2px}
+.stars button{border:0;background:none;padding:0;width:30px;min-height:30px;font-size:20px;color:#d5d9e0}
+.stars button.on{color:#e9b949}
+.jr input,.jr textarea{background:var(--bg);border:0;width:100%}
+.jr textarea{min-height:64px;resize:vertical}
+.je{font-size:14px;border-top:1px solid var(--line);padding-top:8px}
+.je small{color:var(--mute);font-size:12px;display:block}
+.recp{font-size:13px;color:var(--mute);display:grid;gap:2px}
+.empty{color:var(--mute);font-size:15px}
+.cal{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.cal{grid-template-columns:minmax(0,1fr)}}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.calh h3{font-weight:500;font-size:18px}
+.calh button{width:34px;padding:0;background:var(--bg);border:0}
+.grid7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{font-size:12px;color:var(--mute);text-align:center;padding-bottom:6px}
+.dc{aspect-ratio:1;border:0;border-radius:12px;background:none;padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:14px}
+.dc.o{color:#c4c9d2}
+.dc.t{background:var(--bg);font-weight:600}
+.dc.s{background:var(--dark);color:#fff}
+.dc .ds{display:flex;gap:2px;height:6px}
+.dc .ds i{width:5px;height:5px;border-radius:50%}
+.lg{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px;font-size:13px;color:var(--mute)}
+.dk{background:var(--dark);color:#f2f4f7;display:flex;flex-direction:column;gap:14px}
+.dk h3{font-weight:400;font-size:clamp(24px,3vw,30px);line-height:1.15}
+.dk h3 em{font-style:normal;color:#8fd9b6}
+.dk .task{border-top-color:#34363b}
+.dk .task small{color:#8d939c}
+.dk .muted{color:#8d939c}
+.ics{margin-top:auto;display:grid;gap:10px;padding-top:18px;border-top:1px solid #34363b}
+.ics a{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:var(--dark);border-radius:99px;min-height:40px;padding:0 18px;text-decoration:none;font-size:14px;font-weight:500;width:max-content}
+.ics p{font-size:13px;color:#8d939c;line-height:1.5}
+.tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.tip{display:flex;flex-direction:column;gap:8px;min-height:180px}
+.tip em{font-style:normal;align-self:flex-start;border:1px solid var(--mint);color:var(--mint);border-radius:99px;padding:1px 10px;font-size:12px;margin-bottom:auto}
+.tip b{font-weight:500;font-size:17px;line-height:1.3;margin-top:18px}
+.tip p{font-size:14px;color:var(--mute);line-height:1.5}
+</style>
+<div class="sec"><div class="tag">กำลังบ่ม</div><h2 class="big">ขวดที่บ่มอยู่<br><em>นับถอยหลังทุกขวด</em></h2></div>
+<section class="batches" id="batches"></section>
+
+<div class="sec"><div class="tag">ปฏิทิน</div><h2 class="big">ปฏิทินบ่ม<br><em>และการแจ้งเตือน</em></h2></div>
+<section class="cal">
+  <div class="card">
+    <div class="calh"><button id="calPrev" aria-label="เดือนก่อน">‹</button><h3 id="calTitle"></h3><button id="calNext" aria-label="เดือนถัดไป">›</button></div>
+    <div class="grid7" id="calGrid"></div>
+    <div class="lg"><span><i class="ev" style="background:#1c1f24"></i>ผสม</span><span><i class="ev" style="background:var(--mint)"></i>ดมเช็ก</span><span><i class="ev" style="background:var(--slate)"></i>แช่เย็น</span><span><i class="ev" style="background:#e9b949"></i>พร้อมใช้</span><span><i class="ev" style="background:#d98bb0"></i>ประเมินติดทน</span></div>
+  </div>
+  <div class="card dk">
+    <div class="tag" style="margin:0;color:#8d939c" id="agDate"></div>
+    <div id="agList"></div>
+    <div class="ics">
+      <a id="icsLink" download="scent-sunn.ics" href="#">＋ เพิ่มเตือนลงปฏิทิน iPhone</a>
+      <p>ไฟล์นี้จะใส่ทุกนัดที่ยังไม่ได้ทำลงในแอป Calendar พร้อมแจ้งเตือนตอน 9 โมงเช้าของวันนั้น ถ้าเพิ่มขวดใหม่ ให้กดอีกครั้งเพื่ออัปเดต ต้องเปิดจากเว็บจริงบน Safari จึงจะกดได้</p>
+    </div>
+  </div>
+</section>
+
+<div class="sec"><div class="tag">มือใหม่</div><h2 class="big">เคล็ดลับ<br><em>สำหรับมือใหม่</em></h2></div>
+<section class="tips" id="tips"></section>
+
+<style>
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
 .shop .card{padding:28px}
 .shop h3{font-weight:500;font-size:17px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
@@ -223,35 +333,6 @@ h1,h2,h3,p{margin:0}
 <section class="shop" id="shop"></section>
 
 <style>
-.logrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:110px}
-@media(max-width:760px){.logrow{grid-template-columns:minmax(0,1fr)}}
-.dk{background:var(--dark);color:#f2f4f7;display:flex;flex-direction:column;gap:18px;min-height:440px}
-.dk label{display:grid;gap:6px;font-size:13px;color:#8d939c}
-.dk input,.dk textarea{background:#2e3034;border:0;color:#f2f4f7;color-scheme:dark}
-.dk textarea{min-height:120px;resize:vertical;width:100%}
-.dk .row{display:flex;gap:10px;flex-wrap:wrap}
-.dk .say{margin-top:auto;font-size:clamp(24px,3vw,30px);line-height:1.2;font-weight:400}
-.dk .say em{font-style:normal;color:#8fd9b6}
-.glass{position:relative;overflow:hidden;min-height:440px;padding:0;background:linear-gradient(150deg,#e3ebe7,#cfdcd6)}
-</style>
-<section class="logrow">
-  <div class="card dk">
-    <div class="tag" style="margin:0;color:#8d939c">บันทึกการทำ</div>
-    <div class="row"><label>วันที่ผสม<input id="made" type="date"></label><label>บ่ม (สัปดาห์)<input id="weeks" type="number" inputmode="decimal" min="1" max="12" class="n" style="width:90px"></label></div>
-    <label>โน้ตหลังดม<textarea id="notes" placeholder="เช่น วันที่ 3 ส้มหายเร็ว ลองเพิ่ม musk อีก 2 หยด"></textarea></label>
-    <p class="say" id="ready"></p>
-  </div>
-  <div class="card glass" aria-hidden="true">
-    <div class="bub" style="width:240px;height:240px;left:22%;top:26%"></div>
-    <div class="bub" style="width:90px;height:90px;left:12%;top:8%"></div>
-    <div class="bub" style="width:300px;height:300px;right:-140px;top:-60px;opacity:.7"></div>
-    <div class="bub" style="width:120px;height:120px;left:36%;bottom:-40px"></div>
-    <div class="bub" style="width:28px;height:28px;right:20%;top:58%"></div>
-    <div class="bub" style="width:160px;height:160px;left:-80px;bottom:60px;opacity:.6"></div>
-  </div>
-</section>
-
-<style>
 .bk{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:24px;align-items:start}
 @media(max-width:860px){.bk{grid-template-columns:minmax(0,1fr)}}
 .bk p{color:var(--mute);font-size:15px;margin-top:8px}
@@ -265,6 +346,38 @@ footer{padding:28px 16px 16px;color:var(--mute);font-size:13px;display:flex;just
   <textarea id="io" placeholder="วาง JSON ที่นี่" aria-label="JSON"></textarea>
 </section>
 <footer><span>scent.sunn — by SUNN.</span><span>1 หยด ≈ 0.05 ml · Ambroxan ในสูตรคือแบบละลาย 10%</span></footer>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(20,24,30,.35);backdrop-filter:blur(4px);display:flex;justify-content:center;align-items:flex-end;padding:env(safe-area-inset-top) 0 0}
+@media(min-width:700px){.sheet{align-items:center;padding:24px}}
+.sheetc{width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:28px 28px calc(28px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheetc{border-radius:24px}}
+.sheetc .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}
+.sheetc h2{font-weight:400;font-size:26px;line-height:1.15;text-transform:uppercase}
+.sheetc h2 em{font-style:normal;color:var(--slate)}
+.x{width:34px;padding:0;background:var(--bg);border:0;font-size:16px;flex:none}
+.mxs{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-bottom:18px}
+.mxs label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.mxs input{width:96px;background:var(--bg);border:0}
+.step{font-size:12px;color:var(--mute);margin:18px 0 6px}
+.mr{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:15px}
+.mr.done{color:var(--mute)}.mr.done span:nth-child(2){text-decoration:line-through}
+.mr b{font-weight:500}
+.mxprog{height:6px;border-radius:3px;background:var(--bg);overflow:hidden;margin:6px 0 4px}
+.mxprog i{display:block;height:100%;background:var(--mint);transition:width .3s}
+.start{margin-top:22px;width:100%;min-height:46px;background:var(--dark);color:#fff;border:0;font-size:15px}
+.start:disabled{opacity:.35}
+</style>
+<div class="sheet" id="sheet" hidden>
+  <div class="card sheetc" role="dialog" aria-modal="true" aria-labelledby="mxTitle">
+    <div class="top"><h2 id="mxTitle"></h2><button class="x" id="mxClose" aria-label="ปิด">✕</button></div>
+    <div class="mxs"><div class="sz" id="mxSizes"></div><label>ความเข้มข้น %<input id="mxConc" type="number" inputmode="decimal" min="5" max="35" class="n" value="20"></label></div>
+    <div class="mxprog"><i id="mxBar"></i></div><div class="muted n" id="mxCount"></div>
+    <div id="mxList"></div>
+    <div class="mxs" style="margin-top:22px"><label>วันที่ผสม<input id="mxDate" type="date" style="width:170px"></label><label>บ่ม (สัปดาห์)<input id="mxWeeks" type="number" inputmode="decimal" min="1" max="12" class="n" value="4"></label></div>
+    <button class="start" id="mxStart">เริ่มบ่ม</button>
+  </div>
 </div>
 
 <script>
@@ -290,13 +403,13 @@ const KEY='scentlab.v1';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const fresh=()=>({lib:clone(LIB0),forms:PRE.map(p=>({...clone(p),notes:'',made:'',weeks:4})),cur:'p1',dropMl:0.05,seenPre:PRE.map(p=>p.id)});
+const fresh=()=>({lib:clone(LIB0),forms:PRE.map(p=>({...clone(p),notes:''})),cur:'p1',dropMl:0.05,seenPre:PRE.map(p=>p.id)});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.forms||!S.forms.length)S=fresh();
 if(!S.lib)S.lib=[];LIB0.forEach(m=>{if(!S.lib.find(x=>x.id===m.id))S.lib.push(clone(m))});
 if(!S.seenPre)S.seenPre=['p1','p2','p3','p4'];
-PRE.forEach(p=>{if(!S.seenPre.includes(p.id)){S.seenPre.push(p.id);if(!S.forms.find(f=>f.id===p.id))S.forms.push({...clone(p),notes:'',made:'',weeks:4})}});
+PRE.forEach(p=>{if(!S.seenPre.includes(p.id)){S.seenPre.push(p.id);if(!S.forms.find(f=>f.id===p.id))S.forms.push({...clone(p),notes:''})}});
 let hist=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();$('undoBtn').disabled=false};
@@ -313,12 +426,6 @@ function calc(f){
   const oil=tot*S.dropMl, alc=+f.alc||0;
   return {tot,lay,oil,alc,conc:oil+alc?oil/(oil+alc):0};
 }
-function readyInfo(f){
-  if(!f.made)return null;
-  const d=new Date(f.made+'T00:00:00');d.setDate(d.getDate()+7*(+f.weeks||4));
-  return {d,left:Math.ceil((d-new Date(today()+'T00:00:00'))/864e5)};
-}
-const thDate=d=>d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
 
 function renderTabs(){$('tabs').innerHTML=S.forms.map(f=>`<button data-id="${esc(f.id)}" class="${f.id===S.cur?'on':''}">${esc(f.name||'ไม่มีชื่อ')}</button>`).join('')}
 function renderAddSel(){
@@ -347,8 +454,8 @@ function renderStats(){
   $('tube').innerHTML=[['rgba(255,255,255,.08)',c.alc],[L.top.c,c.lay.top*S.dropMl],[L.mid.c,c.lay.mid*S.dropMl],[L.base.c,c.lay.base*S.dropMl]].map(([col,v])=>`<div style="height:${v/total*100}%;background:${col};opacity:.85"></div>`).join('');
   $('legend').innerHTML=['top','mid','base'].map(l=>`<span><b style="background:${L[l].c}"></b>${L[l].n} <span class="n">${fmt(p(l),0)}%</span></span>`).join('')+`<span>แอลกอฮอล์ <span class="n">${fmt(c.alc,1)} ml</span></span>`;
   $('dots').innerHTML=['top','mid','base'].map(l=>`<span style="background:${L[l].c}" class="n">${c.lay[l]}</span>`).join('')+`<span class="tot n">${c.tot}</span><button id="dotAdd" aria-label="เพิ่มวัตถุดิบ">+</button>`;
-  const r=readyInfo(f);
-  $('summary').innerHTML=`<b>${f.items.length} วัตถุดิบ</b> · Top ${fmt(p('top'),0)}% · Middle ${fmt(p('mid'),0)}% · Base ${fmt(p('base'),0)}%`+(r?` · ${r.left>0?'บ่มอีก '+r.left+' วัน':'บ่มครบแล้ว'}`:'');
+  const nb=(S.batches||[]).filter(b=>b.fid===f.id&&diff(b.made,today())<b.weeks*7).length;
+  $('summary').innerHTML=`<b>${f.items.length} วัตถุดิบ</b> · Top ${fmt(p('top'),0)}% · Middle ${fmt(p('mid'),0)}% · Base ${fmt(p('base'),0)}%`+(nb?` · บ่มอยู่ ${nb} ขวด`:'');
   const w=[];
   if(c.tot){
     if(p('base')<30)w.push(`Base ${fmt(p('base'),0)}% น้อยไป อาจไม่ติดทนในอากาศร้อน ลองเพิ่ม musk หรือ ambroxan`);
@@ -369,11 +476,6 @@ function renderScale(){
   ['top','mid','base'].forEach(l=>f.items.filter(([id])=>mat(id).l===l).forEach(([id,d])=>{const n=Math.round(d*k);sum+=n;rows+=`<tr><td><span class="ld" style="background:${L[l].c}"></span>${esc(mat(id).n)}</td><td class="n">${n} หยด</td></tr>`}));
   $('scaled').innerHTML=rows+`<tr class="s"><td>หัวน้ำหอมรวม</td><td class="n">${sum} หยด · ${fmt(sum*S.dropMl,2)} ml</td></tr><tr class="s"><td>แอลกอฮอล์</td><td class="n">${fmt(ml-oilMl,1)} ml</td></tr>`;
 }
-function renderLog(){
-  const f=F(),r=readyInfo(f);
-  $('made').value=f.made||'';$('weeks').value=f.weeks||4;$('notes').value=f.notes||'';
-  $('ready').innerHTML=r?`พร้อมใช้<br><em>${thDate(r.d)}</em>`+(r.left>0?`<br>อีก <span class="n">${r.left}</span> วัน`:'<br>บ่มครบแล้ว'):'บ่มยิ่งนาน<br><em>กลิ่นแอลกอฮอล์ยิ่งหาย</em>';
-}
 const SHOP=[
  ['แอลกอฮอล์',[['alc','เอทานอล 95% food grade','1 ลิตร','ethyl alcohol 95% food grade','must','เช่น Chemrich ฉลากต้องมี food grade และ fragrance free ห้ามแบบ denatured หรือที่ผสมมัสก์มาแล้ว']]],
  ['Top',[['s_berg','Bergamot FCF','10 ml','bergamot FCF essential oil','must','ต้องเป็นแบบ FCF จะไม่ทำให้ผิวไวต่อแดด'],['s_mand','Mandarin','10 ml','mandarin essential oil','must',''],['s_petit','Petitgrain','10 ml','petitgrain essential oil','must',''],['s_card','Cardamom','5–10 ml','cardamom essential oil','rec','กลิ่นแรง ใช้แค่ 1 หยดต่อสูตร']]],
@@ -391,8 +493,8 @@ function renderShop(){
   $('progBar').style.width=(all?done/all*100:0)+'%';$('progTxt').textContent=`ซื้อแล้ว ${done}/${all}`;
 }
 $('shop').addEventListener('change',e=>{const id=e.target.dataset.shop;if(!id)return;S.shop[id]=e.target.checked;renderShop();save()});
-function renderHead(){const f=F();$('fname').value=f.name||'';$('fref').value=f.ref||'';$('fdesc').value=f.desc||'';$('alc').value=f.alc;$('undoBtn').disabled=!hist.length}
-function all(){renderShop();renderTabs();renderHead();renderRows();renderAddSel();renderStats();renderScale();renderLog();save()}
+function renderHead(){const f=F();$('fname').value=f.name||'';$('fref').value=f.ref||'';$('fdesc').value=f.desc||'';$('alc').value=f.alc;$('notes').value=f.notes||'';$('undoBtn').disabled=!hist.length}
+function all(){renderShop();renderTabs();renderHead();renderRows();renderAddSel();renderStats();renderScale();renderToday();renderBatches();renderCal();save()}
 function live(){renderRows();renderStats();renderScale();save()}
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cur=b.dataset.id;all()});
@@ -413,7 +515,7 @@ $('cSave').addEventListener('click',()=>{const n=$('cName').value.trim();if(!n)r
 ['fname','fref','fdesc'].forEach(k=>{$(k).addEventListener('focus',snap);$(k).addEventListener('input',e=>{F()[{fname:'name',fref:'ref',fdesc:'desc'}[k]]=e.target.value;if(k==='fname')renderTabs();save()})});
 $('alc').addEventListener('focus',snap);
 $('alc').addEventListener('input',e=>{F().alc=Math.max(0,+e.target.value||0);renderStats();save()});
-$('newBtn').addEventListener('click',()=>{snap();const id=uid();S.forms.push({id,name:'สูตรใหม่',ref:'',desc:'',alc:7,items:[],notes:'',made:'',weeks:4});S.cur=id;all();$('fname').select()});
+$('newBtn').addEventListener('click',()=>{snap();const id=uid();S.forms.push({id,name:'สูตรใหม่',ref:'',desc:'',alc:7,items:[],notes:''});S.cur=id;all();$('fname').select()});
 $('dupBtn').addEventListener('click',()=>{snap();const f=clone(F());f.id=uid();f.name=(f.name||'')+' 2';f.made='';S.forms.splice(S.forms.indexOf(F())+1,0,f);S.cur=f.id;all()});
 let delArm=0;
 $('delBtn').addEventListener('click',()=>{
@@ -426,8 +528,6 @@ $('undoBtn').addEventListener('click',undo);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='z'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();undo()}});
 $('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('tMl').value=b.dataset.ml;renderScale()});
 $('tMl').addEventListener('input',renderScale);$('tConc').addEventListener('input',renderScale);
-$('made').addEventListener('change',e=>{F().made=e.target.value;renderLog();renderStats();save()});
-$('weeks').addEventListener('input',e=>{F().weeks=+e.target.value||4;renderLog();renderStats();save()});
 $('notes').addEventListener('input',e=>{F().notes=e.target.value;save()});
 const msg=t=>{$('ioMsg').textContent=t};
 $('copyBtn').addEventListener('click',async()=>{const t=JSON.stringify(S,null,1);$('io').value=t;try{await navigator.clipboard.writeText(t);msg('คัดลอกแล้ว')}catch(e){$('io').select();msg('คัดลอกอัตโนมัติไม่ได้ ข้อความอยู่ในช่องแล้ว กดคัดลอกเองได้เลย')}});
@@ -437,9 +537,155 @@ $('resetBtn').addEventListener('click',()=>{
   if(!rArm){rArm=1;$('resetBtn').textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{rArm=0;$('resetBtn').textContent='คืนค่า preset'},3000);return}
   rArm=0;$('resetBtn').textContent='คืนค่า preset';snap();
   LIB0.forEach(m=>{if(!S.lib.find(x=>x.id===m.id))S.lib.push(clone(m))});
-  PRE.forEach(p=>{const i=S.forms.findIndex(f=>f.id===p.id);if(i<0)S.forms.push({...clone(p),notes:'',made:'',weeks:4});else S.forms[i]={...S.forms[i],...clone(p)}});
+  PRE.forEach(p=>{const i=S.forms.findIndex(f=>f.id===p.id);if(i<0)S.forms.push({...clone(p),notes:''});else S.forms[i]={...S.forms[i],...clone(p)}});
   all();msg('คืนค่า preset แล้ว กด ↶ ย้อน ได้ถ้าเปลี่ยนใจ');
 });
+const TIPS=[
+ ['ก่อนผสม','ดมวัตถุดิบทีละตัวก่อน','หยดแต่ละตัวลงกระดาษเทสแยกกัน เขียนชื่อกำกับไว้ แล้วดมทีละแผ่น จะรู้ว่าแต่ละตัวกลิ่นแบบไหน ก่อนเอามารวมกัน'],
+ ['ก่อนผสม','เริ่มจากขวด 10 ml','ขวดเล็กเปลืองน้อย ถ้าไม่ชอบก็ไม่เสียดาย ได้สูตรที่ใช่แล้วค่อยขยายเป็น 30 หรือ 50 ml'],
+ ['ระหว่างผสม','หยดจาก Base ขึ้นไป Top','ใส่ตัวหนักก่อน ตัวที่ระเหยเร็วใส่ทีหลัง และใช้หลอดหยดแยกตัวละหลอด กลิ่นจะไม่ปนกัน'],
+ ['ระหว่างผสม','1 หยดก็เปลี่ยนกลิ่นได้','ในขวด 10 ml หยดเดียวคือราว 0.5% ของทั้งขวด ตัวแรงอย่าง cardamom หรือ patchouli หยดเดียวก็ได้กลิ่นชัด'],
+ ['ระหว่างผสม','จดทุกอย่าง','ใช้โหมดผสมในแอปติ๊กไปทีละรายการ ถ้าเผลอใส่เกินให้จดลงโน้ตทันที จะได้รู้ว่าขวดนี้ต่างจากสูตรตรงไหน'],
+ ['ช่วงบ่ม','อย่าตัดสินวันแรก','สัปดาห์แรกกลิ่นแอลกอฮอล์จะแรงและกลิ่นยังแข็ง ทุกสูตรดูไม่ดีในวันแรก ให้รอดมวันที่ 7 และ 14 ก่อน'],
+ ['ช่วงบ่ม','เก็บที่มืดและเย็น','ไว้ในตู้หรือลิ้นชัก ห่างแดดและความร้อน ห้ามทิ้งไว้ในรถ ความร้อนทำให้กลิ่นเพี้ยนเร็ว'],
+ ['ตอนดม','จมูกล้าเร็วกว่าที่คิด','ดมติดกันเกิน 3–4 ครั้งจะเริ่มแยกกลิ่นไม่ออก ให้พัก 5 นาที หรือดมผิวแขนตัวเองเพื่อรีเซ็ตจมูก'],
+ ['ตอนดม','ดม 3 ช่วงเวลา','ฉีดแล้วดมตอน 1 นาที (Top) 30 นาที (Middle) และ 3 ชั่วโมง (Base) ตัดสินจากช่วง 30 นาทีขึ้นไป ไม่ใช่วินาทีแรก'],
+ ['ตอนปรับสูตร','แก้ทีละอย่าง','กด "ทำสำเนา" แล้วเปลี่ยนแค่วัตถุดิบเดียว 1–2 หยดต่อรอบ จะรู้ชัดว่าอะไรทำให้กลิ่นเปลี่ยน'],
+ ['ความปลอดภัย','ทดสอบแพ้ก่อนใช้','ทาด้านในข้อศอกนิดเดียว รอ 24 ชั่วโมง ถ้าแดง คัน หรือแสบ ห้ามใช้ต่อ'],
+ ['ความปลอดภัย','แอลกอฮอล์ติดไฟ','ผสมในที่อากาศถ่ายเท ห่างเตาแก๊ส เทียน และบุหรี่ ปิดฝาขวดทุกครั้งที่ไม่ได้ใช้'],
+ ['ตอนใช้จริง','ฉีดแล้วอย่าถู','ฉีดที่ข้อมือ ต้นคอ หรือเสื้อผ้า แล้วปล่อยให้แห้งเอง การถูทำให้ Top ระเหยเร็วขึ้น'],
+ ['ตอนใช้จริง','จดชั่วโมงที่กลิ่นอยู่','หลังบ่มครบ ใส่จริง 1 วัน แล้วจดว่ากลิ่นอยู่กี่ชั่วโมง ใช้เทียบว่าสูตรไหนติดทนสุดในอากาศร้อน']
+];
+const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
+const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const thS=s=>pd(s).toLocaleDateString('th-TH',{day:'numeric',month:'short'});
+const thL=s=>pd(s).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
+const rel=s=>{const d=diff(today(),s);return d===0?'วันนี้':d===1?'พรุ่งนี้':d===-1?'เมื่อวาน':d>0?`อีก ${d} วัน`:`เลยมา ${-d} วัน`};
+const EVC={mix:'#1c1f24',sniff:'var(--mint)',chill:'var(--slate)',ready:'#e9b949',eval:'#d98bb0'};
+function plan(b){
+  const D=b.weeks*7,a=[['mix',0,'ผสม','mix']];
+  [[2,'s2','ดมเช็กครั้งแรก'],[7,'s7','ดมเช็กสัปดาห์ที่ 1'],[14,'s14','ดมเช็กสัปดาห์ที่ 2'],[28,'s28','ดมเช็กสัปดาห์ที่ 4']].forEach(([d,k,t])=>{if(d<D-2)a.push([k,d,t,'sniff'])});
+  a.push(['chill',Math.max(1,D-2),'แช่ตู้เย็น 24–48 ชม.','chill'],['ready',D,'กรองด้วยกระดาษกรองกาแฟ แล้วพร้อมใช้','ready'],['eval',D+7,'ใส่จริง แล้วจดว่าติดทนกี่ชั่วโมง','eval']);
+  return a.map(([k,d,t,ty])=>({k,d,t,ty,b,date:addD(b.made,d),id:b.id+':'+k,done:k==='mix'||!!(b.done&&b.done[k])}));
+}
+const events=()=>S.batches.flatMap(plan);
+const findEv=id=>events().find(e=>e.id===id);
+function phase(b){
+  const day=diff(b.made,today()),D=b.weeks*7;
+  if(day<0)return 'ยังไม่ถึงวันผสม';
+  if(day<3)return 'ส่วนผสมกำลังเข้ากัน กลิ่นยังแข็งและมีแอลกอฮอล์ชัด ยังไม่ต้องตัดสิน';
+  if(day<14&&day<D-2)return 'กลิ่นแอลกอฮอล์ค่อยๆ ลดลง เขย่าเบาๆ สัปดาห์ละครั้ง';
+  if(day<D-2)return 'กลิ่นเริ่มกลมและนิ่ง ถ้าอยากปรับอะไร ให้จดไว้ทำขวดหน้า';
+  if(day<D)return 'ช่วงแช่เย็น ช่วยให้ตะกอนจับตัว แล้วกรองให้ใส';
+  if(day<D+7)return 'พร้อมใช้ ลองใส่จริงแล้วจดว่ากลิ่นอยู่กี่ชั่วโมง';
+  return 'บ่มครบสมบูรณ์ ถ้าเก็บดี กลิ่นจะนิ่งขึ้นอีกเรื่อยๆ';
+}
+const openJ=new Set(),openR=new Set(),jStar={};let delB=null;
+function renderBatches(){
+  const bs=[...S.batches].sort((a,b)=>addD(a.made,a.weeks*7)<addD(b.made,b.weeks*7)?-1:1);
+  if(!bs.length){$('batches').innerHTML='<div class="card empty">ยังไม่มีขวดที่บ่มอยู่ กด "ผสมสูตรนี้" ที่สูตรด้านบนเพื่อเริ่มขวดแรก</div>';return}
+  $('batches').innerHTML=bs.map(b=>{
+    const D=b.weeks*7,day=diff(b.made,today()),pct=Math.min(1,Math.max(0,day/D)),C=263.9,ev=plan(b),nx=ev.find(e=>!e.done);
+    const tl=ev.filter(e=>e.k!=='eval').map((e,i,a)=>(i?`<i class="${e.date<=today()?'f':''}"></i>`:'')+`<span class="${e.date<=today()?'f':''}" title="${esc(e.t)} ${thS(e.date)}"></span>`).join('');
+    return `<div class="card bt">
+      <div class="hd"><div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="none" stroke="var(--bg)" stroke-width="6"/><circle cx="48" cy="48" r="42" fill="none" stroke="var(--mint)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><div>${day>=D?'<b>พร้อม</b><span>ใช้ได้แล้ว</span>':day<0?`<b class="n">${-day}</b><span>วันก่อนเริ่ม</span>`:`<b class="n">${day}</b><span>จาก ${D} วัน</span>`}</div></div>
+      <div><h3>${esc(b.name)}</h3><div class="meta n">${b.ml} ml · ${b.conc}% · ผสม ${thS(b.made)} · พร้อม ${thS(addD(b.made,D))}</div></div></div>
+      <div class="phase">${esc(phase(b))}${nx?`<br><b>ถัดไป:</b> ${esc(nx.t)} · ${rel(nx.date)}`:''}</div>
+      <div><div class="tl">${tl}</div><div class="tll"><span>ผสม</span><span>พร้อมใช้</span></div></div>
+      <div class="bacts"><button data-b="j" data-id="${b.id}">บันทึกการดม${b.log&&b.log.length?` (${b.log.length})`:''}</button><button data-b="r" data-id="${b.id}">สูตรขวดนี้</button><button data-b="del" data-id="${b.id}">${delB===b.id?'กดอีกครั้งเพื่อลบ':'ลบ'}</button></div>
+      ${openR.has(b.id)?`<div class="recp">${b.recipe.map(([n,l,d])=>`<span><i class="ev" style="background:${L[l].c}"></i>${esc(n)} · <span class="n">${d}</span> หยด</span>`).join('')}<span>แอลกอฮอล์ <span class="n">${b.alcMl}</span> ml</span></div>`:''}
+      ${openJ.has(b.id)?`<div class="jr"><form data-id="${b.id}"><div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" data-id="${b.id}" class="${(jStar[b.id]||0)>=n?'on':''}" aria-label="${n} ดาว">★</button>`).join('')}</div><textarea name="t" placeholder="ดมแล้วเป็นยังไง เช่น ส้มหายเร็ว musk ชัดขึ้น"></textarea><input name="h" type="number" inputmode="decimal" min="0" placeholder="ติดทนกี่ชั่วโมง (ถ้าใส่จริงแล้ว)"><button class="pri" style="background:var(--dark);color:#fff;border:0;min-height:36px">บันทึก</button></form>${(b.log||[]).slice().reverse().map(e=>`<div class="je"><small class="n">วันที่ ${diff(b.made,e.d)} · ${thS(e.d)} · ${'★'.repeat(e.r||0)}${e.h?` · ติดทน ${e.h} ชม.`:''}</small>${esc(e.t)}</div>`).join('')}</div>`:''}
+    </div>`}).join('');
+}
+function taskRow(e,showB=true){const d=diff(today(),e.date);return `<div class="task"><button class="chk${e.done?' on':''}" data-ev="${e.id}" aria-label="ทำแล้ว">${e.done?'✓':''}</button><div><i class="ev" style="background:${EVC[e.ty]}"></i>${esc(e.t)}${showB?`<small>${esc(e.b.name)} · <span class="${d<0&&!e.done?'late':''}">${rel(e.date)}</span></small>`:`<small>${esc(e.b.name)}</small>`}</div><span></span></div>`}
+function renderToday(){
+  const ev=events().filter(e=>!e.done&&e.date<=today()).sort((a,b)=>a.date<b.date?-1:1);
+  const nx=events().filter(e=>!e.done&&e.date>today()).sort((a,b)=>a.date<b.date?-1:1)[0];
+  $('todayList').innerHTML=`<h3>วันนี้ต้องทำ<span>${thL(today())}</span></h3>`+(ev.length?ev.map(e=>taskRow(e)).join(''):`<p class="muted">${S.batches.length?'วันนี้ไม่มีงาน':'ยังไม่มีขวดที่บ่มอยู่ เลือกสูตรแล้วกด "ผสมสูตรนี้" เพื่อเริ่ม'}</p>`)+(nx?`<p class="muted" style="margin-top:10px">ถัดไป: ${esc(nx.t)} · ${esc(nx.b.name)} · ${rel(nx.date)}</p>`:'');
+  const i=Math.floor(pd(today())/864e5)%TIPS.length,t=TIPS[i];
+  $('tipDay').innerHTML=`<b>${esc(t[1])}</b><p>${esc(t[2])}</p>`;
+}
+let calY,calM,sel=today();{const d=new Date();calY=d.getFullYear();calM=d.getMonth()}
+function renderCal(){
+  const first=new Date(calY,calM,1),start=new Date(calY,calM,1-first.getDay()),evs=events(),by={};
+  evs.forEach(e=>{(by[e.date]=by[e.date]||[]).push(e)});
+  $('calTitle').textContent=first.toLocaleDateString('th-TH',{month:'long',year:'numeric'});
+  let h=['อา','จ','อ','พ','พฤ','ศ','ส'].map(w=>`<div class="wd">${w}</div>`).join('');
+  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=ds(d),e=by[s]||[],tys=[...new Set(e.map(x=>x.ty))].slice(0,4);
+    h+=`<button class="dc${d.getMonth()!==calM?' o':''}${s===today()?' t':''}${s===sel?' s':''}" data-d="${s}" aria-label="${thL(s)}${e.length?' มี '+e.length+' นัด':''}"><span class="n">${d.getDate()}</span><span class="ds">${tys.map(t=>`<i style="background:${EVC[t]}"></i>`).join('')}</span></button>`}
+  $('calGrid').innerHTML=h;
+  const se=(by[sel]||[]);
+  $('agDate').textContent=thL(sel);
+  $('agList').innerHTML=se.length?se.map(e=>taskRow(e,false)).join(''):`<h3>ไม่มีนัด<br><em>วันนี้พักได้</em></h3>`;
+  const up=evs.filter(e=>!e.done&&e.date>=today()&&e.k!=='mix'),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',tx=s=>String(s).replace(/([,;\\])/g,'\\$1');
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//scent.sunn//TH','CALSCALE:GREGORIAN','METHOD:PUBLISH',...up.flatMap(e=>['BEGIN:VEVENT',`UID:${e.id}@scent.sunn`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${e.date.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${addD(e.date,1).replace(/-/g,'')}`,`SUMMARY:${tx(e.t+' · '+e.b.name)}`,'DESCRIPTION:scent.sunn','BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${tx(e.t+' · '+e.b.name)}`,'TRIGGER:PT9H','END:VALARM','END:VEVENT']),'END:VCALENDAR'].join('\r\n');
+  const a=$('icsLink');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);a.style.opacity=up.length?1:.4;a.style.pointerEvents=up.length?'':'none';
+}
+function renderTips(){$('tips').innerHTML=TIPS.map(([c,t,p])=>`<div class="card tip"><em>${esc(c)}</em><b>${esc(t)}</b><p>${esc(p)}</p></div>`).join('')}
+function refreshB(){renderToday();renderBatches();renderCal();renderStats();save()}
+function toggleEv(id){const e=findEv(id);if(!e||e.k==='mix')return;snap();e.b.done=e.b.done||{};e.b.done[e.k]=!e.b.done[e.k];if(e.ty==='sniff'&&e.b.done[e.k])openJ.add(e.b.id);refreshB()}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-ev]');if(c)toggleEv(c.dataset.ev)});
+$('batches').addEventListener('click',e=>{
+  const st=e.target.closest('[data-star]');if(st){jStar[st.dataset.id]=+st.dataset.star;st.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.star<=+st.dataset.star));return}
+  const b=e.target.closest('[data-b]');if(!b)return;const id=b.dataset.id;
+  if(b.dataset.b==='j'){openJ.has(id)?openJ.delete(id):openJ.add(id)}
+  if(b.dataset.b==='r'){openR.has(id)?openR.delete(id):openR.add(id)}
+  if(b.dataset.b==='del'){if(delB!==id){delB=id;setTimeout(()=>{if(delB===id){delB=null;renderBatches()}},2500)}else{snap();S.batches=S.batches.filter(x=>x.id!==id);delB=null;refreshB();return}}
+  renderBatches();
+});
+$('batches').addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target,b=S.batches.find(x=>x.id===f.dataset.id);if(!b)return;
+  const t=f.t.value.trim(),h=+f.h.value||null,r=jStar[b.id]||0;if(!t&&!r&&!h)return;
+  snap();b.log=b.log||[];b.log.push({d:today(),r,t,h});jStar[b.id]=0;refreshB();
+});
+$('calPrev').addEventListener('click',()=>{calM--;if(calM<0){calM=11;calY--}renderCal()});
+$('calNext').addEventListener('click',()=>{calM++;if(calM>11){calM=0;calY++}renderCal()});
+$('calGrid').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;const d=pd(sel);if(d.getMonth()!==calM){calM=d.getMonth();calY=d.getFullYear()}renderCal()});
+let mx=null,lastFocus=null;
+function mxRows(){
+  const f=F(),c=calc(f),oil=mx.ml*mx.conc/100,k=c.tot?oil/S.dropMl/c.tot:0,rows=[['prep','เตรียม: ใส่ถุงมือ วางหลอดหยดแยกตัวละหลอด','',null]];
+  ['base','mid','top'].forEach(l=>f.items.filter(([id])=>mat(id).l===l).forEach(([id,d])=>{const n=Math.round(d*k);if(n)rows.push(['m_'+id,mat(id).n,n+' หยด',l,n])}));
+  rows.push(['alc','เติมแอลกอฮอล์',fmt(mx.ml-oil,1)+' ml',null],['shake','ปิดฝา เขย่าเบาๆ 30 วินาที','',null],['label','แปะฉลาก ชื่อสูตรและวันที่','',null]);
+  return rows;
+}
+function renderMx(){
+  const f=F(),rows=mxRows(),done=rows.filter(r=>mx.ticks.has(r[0])).length;
+  $('mxTitle').innerHTML=`ผสม<br><em>${esc(f.name||'สูตรใหม่')}</em>`;
+  $('mxSizes').innerHTML=[10,30,50].map(v=>`<button data-ml="${v}" class="${mx.ml===v?'on':''}">${v} ml</button>`).join('');
+  $('mxBar').style.width=(done/rows.length*100)+'%';$('mxCount').textContent=`ทำแล้ว ${done}/${rows.length} ขั้น`;
+  let h='',lastL='x';
+  rows.forEach(([k,n,q,l])=>{
+    if(k==='prep')h+='<div class="step">ก่อนเริ่ม</div>';
+    if(l&&lastL==='x')h+='<div class="step">หยดตามลำดับ Base → Middle → Top</div>';
+    if(k==='alc')h+='<div class="step">ปิดท้าย</div>';
+    if(l)lastL=l;
+    h+=`<div class="mr${mx.ticks.has(k)?' done':''}" data-k="${k}" role="checkbox" aria-checked="${mx.ticks.has(k)}" tabindex="0"><span class="chk${mx.ticks.has(k)?' on':''}">${mx.ticks.has(k)?'✓':''}</span><span>${l?`<i class="ev" style="background:${L[l].c}"></i>`:''}${esc(n)}</span><b class="n">${esc(q)}</b></div>`});
+  $('mxList').innerHTML=h;
+}
+function openMx(){
+  const c=calc(F());if(!c.tot)return;
+  mx={ml:10,conc:Math.round(c.conc*100)||20,ticks:new Set()};$('mxConc').value=mx.conc;$('mxDate').value=today();$('mxWeeks').value=4;
+  lastFocus=document.activeElement;$('sheet').hidden=false;document.body.style.overflow='hidden';renderMx();$('mxClose').focus();
+}
+function closeMx(){$('sheet').hidden=true;document.body.style.overflow='';mx=null;if(lastFocus)lastFocus.focus()}
+$('mixBtn').addEventListener('click',openMx);
+$('mxClose').addEventListener('click',closeMx);
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeMx()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&mx)closeMx()});
+$('mxSizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mx.ml=+b.dataset.ml;renderMx()});
+$('mxConc').addEventListener('input',e=>{mx.conc=Math.min(40,Math.max(1,+e.target.value||20));renderMx()});
+const tick=k=>{mx.ticks.has(k)?mx.ticks.delete(k):mx.ticks.add(k);renderMx();const el=$('mxList').querySelector(`[data-k="${k}"]`);if(el)el.focus()};
+$('mxList').addEventListener('click',e=>{const r=e.target.closest('[data-k]');if(r)tick(r.dataset.k)});
+$('mxList').addEventListener('keydown',e=>{const r=e.target.closest('[data-k]');if(r&&(e.key===' '||e.key==='Enter')){e.preventDefault();tick(r.dataset.k)}});
+$('mxStart').addEventListener('click',()=>{
+  const f=F(),rows=mxRows(),oil=mx.ml*mx.conc/100;snap();
+  S.batches.push({id:uid(),fid:f.id,name:f.name||'สูตรใหม่',made:$('mxDate').value||today(),weeks:Math.min(12,Math.max(1,+$('mxWeeks').value||4)),ml:mx.ml,conc:mx.conc,recipe:rows.filter(r=>r[3]).map(r=>[r[1],r[3],r[4]]),alcMl:+fmt(mx.ml-oil,1),done:{},log:[]});
+  const nb=S.batches[S.batches.length-1];plan(nb).forEach(e=>{if(e.date<today())nb.done[e.k]=true});closeMx();refreshB();$('batches').scrollIntoView({behavior:'smooth',block:'start'});
+});
+if(!S.batches){S.batches=[];S.forms.forEach(f=>{if(f.made){const c=calc(f);S.batches.push({id:uid(),fid:f.id,name:f.name,made:f.made,weeks:+f.weeks||4,ml:Math.round(c.oil+c.alc)||10,conc:Math.round(c.conc*100),recipe:f.items.map(([id,d])=>[mat(id).n,mat(id).l,d]),alcMl:c.alc,done:{},log:[]});const nb=S.batches[S.batches.length-1];plan(nb).forEach(e=>{if(e.date<today())nb.done[e.k]=true})}delete f.made;delete f.weeks})}
+renderTips();
 all();
 }
 </script>
