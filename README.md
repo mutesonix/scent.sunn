@@ -2,5 +2,15 @@
 
 scent.sunn — personal perfume formulation web app by SUNN.
 
-Single-file static site (`index.html`), no build step.
-Deploy on Cloudflare Pages: Framework preset **None**, build command empty, output directory `/`.
+- `index.html` — the whole app (no build step)
+- `functions/api/state.js` — Cloudflare Pages Function for cross-device sync
+
+## Cloudflare Pages
+
+Build: Framework preset **None**, build command empty, output directory `/`.
+
+Sync setup (once):
+1. Storage & Databases → KV → create namespace `scent-sunn`
+2. Pages project → Settings → Bindings → add KV namespace, variable name `SCENT`
+3. Settings → Variables and Secrets → add secret `SYNC_KEY` (your passphrase)
+4. Retry the latest deployment, then enter the same passphrase in the app on each device
