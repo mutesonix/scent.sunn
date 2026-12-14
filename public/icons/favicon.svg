@@ -1,21 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs>
-    <radialGradient id="g" cx=".28" cy=".2" r=".85">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset=".14" stop-color="#bfeed4"/>
-      <stop offset=".5" stop-color="#46c285"/>
-      <stop offset="1" stop-color="#1f8f58"/>
-    </radialGradient>
-    <radialGradient id="rim" cx=".5" cy=".5" r=".5">
-      <stop offset=".82" stop-color="#1f8f58" stop-opacity="0"/>
-      <stop offset="1" stop-color="#14623c" stop-opacity=".45"/>
-    </radialGradient>
-  </defs>
-  <circle cx="32" cy="32" r="30" fill="url(#g)"/>
-  <circle cx="32" cy="32" r="30" fill="url(#rim)"/>
-  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
-    <path d="M42.5 21.5c-2.2-3-5.6-4.5-9.2-4.5-5.6 0-9.3 3.2-9.3 7.4 0 9.4 19.6 5.6 19.6 15.2 0 4.6-4.1 7.9-10 7.9-4.2 0-7.8-1.8-9.6-4.9" stroke="#17744a" opacity=".55" transform="translate(4.5 3.5)"/>
-    <path d="M42.5 21.5c-2.2-3-5.6-4.5-9.2-4.5-5.6 0-9.3 3.2-9.3 7.4 0 9.4 19.6 5.6 19.6 15.2 0 4.6-4.1 7.9-10 7.9-4.2 0-7.8-1.8-9.6-4.9" stroke="#ffffff" transform="translate(-2.5 -1.5)"/>
-  </g>
-  <ellipse cx="16.5" cy="13.5" rx="5" ry="2.6" fill="#fff" opacity=".55" transform="rotate(-38 16.5 13.5)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 108 108"><defs><filter id="c" x="-6%" y="-14%" width="112%" height="128%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n1"/>
+<feDisplacementMap in="SourceGraphic" in2="n1" scale="1.76" xChannelSelector="R" yChannelSelector="G" result="d1"/>
+<feTurbulence type="fractalNoise" baseFrequency="0.55" numOctaves="3" seed="7" result="n2"/>
+<feDisplacementMap in="d1" in2="n2" scale="1.44" xChannelSelector="R" yChannelSelector="G" result="d2"/>
+<feGaussianBlur in="d2" stdDeviation="0.51" result="b"/>
+<feComponentTransfer in="b" result="t"><feFuncA type="linear" slope="7" intercept="-3"/></feComponentTransfer>
+<feComposite in="SourceGraphic" in2="t" operator="in" result="c"/>
+</filter></defs><g filter="url(#c)"><mask id="f"><path d="M-0.4,-0.8 C1.8,-0.8 8.6,-1.0 12.8,-0.9 C17.1,-0.9 21.1,-0.5 25.1,-0.3 C29.0,-0.1 32.5,-0.0 36.5,0.0 C40.5,0.0 44.8,0.0 49.0,-0.1 C53.2,-0.3 57.2,-1.0 61.6,-0.9 C65.9,-0.8 70.6,0.7 74.8,0.7 C79.0,0.8 82.4,-0.7 86.7,-0.6 C90.9,-0.6 98.0,-1.2 100.3,1.0 C102.5,3.1 100.0,8.4 100.2,12.3 C100.3,16.1 100.9,19.9 101.0,24.0 C101.2,28.1 101.1,32.8 100.8,37.0 C100.5,41.2 99.4,44.8 99.2,49.2 C99.0,53.5 99.6,58.9 99.6,63.2 C99.6,67.5 99.2,71.2 99.3,75.2 C99.4,79.2 100.2,83.2 100.3,87.2 C100.4,91.2 102.4,97.0 100.1,99.0 C97.8,101.1 90.6,99.2 86.5,99.4 C82.4,99.5 79.5,99.7 75.4,99.8 C71.3,100.0 66.3,100.2 62.1,100.2 C57.8,100.1 53.9,99.5 49.9,99.6 C45.9,99.6 42.4,100.3 38.1,100.4 C33.9,100.5 28.7,100.1 24.4,100.2 C20.2,100.2 16.5,100.9 12.6,100.8 C8.6,100.7 2.4,101.9 0.5,99.5 C-1.4,97.2 1.2,90.7 1.1,86.7 C0.9,82.7 0.1,79.6 -0.2,75.6 C-0.5,71.5 -0.6,66.7 -0.8,62.5 C-0.9,58.3 -1.2,54.5 -1.0,50.4 C-0.8,46.2 0.3,42.0 0.6,37.7 C0.9,33.4 0.9,28.7 0.8,24.6 C0.8,20.4 0.6,16.9 0.4,12.7 C0.2,8.5 -0.3,1.5 -0.4,-0.8Z" fill="#fff"/><circle cx="30" cy="34" r="18.8" fill="#000"/><circle cx="30" cy="34" r="9.5" fill="#fff"/><path d="M50.0,34.0 C53.3,34.1 63.3,34.5 70.0,34.5 C76.7,34.4 83.3,33.6 90.0,33.7 C96.7,33.9 106.7,35.1 110.0,35.4" stroke="#000" stroke-width="8.1" fill="none" stroke-linecap="round"/><path d="M16.0,56.0 C19.3,56.4 29.3,58.7 36.0,58.7 C42.7,58.6 49.3,56.1 56.0,55.8 C62.7,55.6 69.3,57.4 76.0,57.0 C82.7,56.6 90.3,53.4 96.0,53.4 C101.7,53.3 107.7,56.2 110.0,56.8" stroke="#000" stroke-width="8.1" fill="none" stroke-linecap="round"/><path d="M30.0,76.0 C33.3,76.1 43.3,76.4 50.0,76.9 C56.7,77.4 63.3,78.8 70.0,79.0 C76.7,79.1 83.3,78.6 90.0,77.9 C96.7,77.3 106.7,75.6 110.0,75.1" stroke="#000" stroke-width="8.1" fill="none" stroke-linecap="round"/></mask><rect x="-10" y="-10" width="120" height="120" fill="#1f2a22" mask="url(#f)"/></g></svg>
