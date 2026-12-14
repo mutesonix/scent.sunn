@@ -39,7 +39,7 @@ h1,h2,h3,p{margin:0}
 <div class="page">
 
 <style>
-.tnav{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;margin-bottom:16px}
+.tnav{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;margin-bottom:16px}
 .tnav .cell{background:var(--card);border-radius:14px;display:flex;align-items:center;padding:6px}
 .logo{white-space:nowrap;flex:none;padding:0 20px!important;font-weight:600;letter-spacing:-.01em;font-size:16px;min-height:44px}
 .logo{gap:8px;text-decoration:none;color:var(--ink)}.logo img{border-radius:6px}
@@ -47,6 +47,14 @@ h1,h2,h3,p{margin:0}
 .tabs button{flex:none;border:0;border-radius:8px;font-size:13px;min-height:32px;white-space:nowrap;background:none;color:var(--mute)}
 .tabs button.on{background:var(--dark);color:#fff}
 .pg[hidden]{display:none}
+#pnav button{display:flex;align-items:center;gap:6px;padding:0 10px;min-height:34px}
+#pnav button span{display:none}
+#pnav button.on span{display:inline}
+@media(max-width:640px){#pnav{justify-content:space-between}#pnav button{padding:0 9px}#pnav button.on span{display:none}}
+.lang{border:0;font-size:12px;font-weight:600;letter-spacing:.06em;padding:0 14px!important;color:var(--mute);cursor:pointer;justify-content:center}
+.lang:hover{color:var(--ink)}
+.sunn{height:14px;width:14px;vertical-align:-2px;margin:0 3px 0 4px}
+
 .sub[hidden]{display:none}.sub>.sec:first-child{padding-top:36px}
 .fbar{display:flex;gap:10px;align-items:center;margin-bottom:16px}
 .fbar a{flex:none;background:var(--card);border-radius:14px;min-height:44px;display:flex;align-items:center;padding:0 16px;font-size:13px;color:var(--mute);text-decoration:none}
@@ -102,11 +110,12 @@ h1,h2,h3,p{margin:0}
 
 .cta{flex:none;white-space:nowrap;display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border:0;padding:0 5px 0 16px;font-size:13px;min-height:44px}
 .cta i{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font-style:normal}
-@media(max-width:640px){.tnav{display:grid;grid-template-columns:minmax(0,1fr) auto}.tabs{grid-column:1/-1;grid-row:2}}
+@media(max-width:640px){.tnav{display:grid;grid-template-columns:minmax(0,1fr) auto auto}.tabs{grid-column:1/-1;grid-row:2}}
 </style>
 <nav class="tnav">
   <a class="cell logo" href="#home"><img src="/icons/favicon.svg" alt="" width="22" height="22">scent.sunn</a>
   <div class="cell tabs" id="pnav"></div>
+  <button class="cell lang" id="langBtn" type="button" aria-label="Language">EN</button>
   <button class="cta" id="newBtn">สูตรใหม่ <i>↗</i></button>
 </nav>
 
@@ -518,7 +527,7 @@ footer{padding:28px 16px 16px;color:var(--mute);font-size:13px;display:flex;just
   <textarea id="io" placeholder="วาง JSON ที่นี่" aria-label="JSON"></textarea>
 </section>
 </div>
-<footer><span>scent.sunn — by SUNN.</span><span>1 หยด ≈ 0.05 ml · Ambroxan ในสูตรคือแบบละลาย 10%</span></footer>
+<footer><span>scent.sunn — by<img class="sunn" src="/icons/sunn.svg" alt="">SUNN. (Trithaset Chaimongkol)</span><span>1 หยด ≈ 0.05 ml · Ambroxan ในสูตรคือแบบละลาย 10%</span></footer>
 </div>
 
 <style>
@@ -555,22 +564,33 @@ footer{padding:28px 16px 16px;color:var(--mute);font-size:13px;display:flex;just
 
 <script>
 {
+const LKEY='scentlab.lang';let LANG='th';try{LANG=localStorage.getItem(LKEY)||'th'}catch(e){}
+const EN={"กด ": "Tap ", "กดอีกครั้งเพื่อยืนยัน": "Tap again to confirm", "กดอีกครั้งเพื่อลบ": "Tap again to delete", "กรวยเล็ก ขวดน้ำหอม": "small perfume funnel", "กรวยเล็ก แก้วหรือสแตนเลส": "Small funnel, glass or steel", "กรองด้วยกระดาษกรองกาแฟ แล้วพร้อมใช้": "Filter through a coffee filter, then ready", "กรองตอนแช่เย็น น้ำหอมจะใส ไม่ขุ่น": "Filter after chilling for a clear, non-cloudy perfume", "กระดาษกรองกาแฟ": "Coffee filter paper", "กระดาษเทสกลิ่น": "Scent blotter strips", "กระดาษเทสน้ำหอม": "perfume blotter strips", "กลิ่นมะลิโปร่ง ช่วยให้สูตรนุ่ม": "Airy jasmine, softens the blend", "กลิ่นเริ่มกลมและนิ่ง ถ้าอยากปรับอะไร ให้จดไว้ทำขวดหน้า": "The scent is rounding out. Note any tweaks for the next bottle", "กลิ่นแรง": "Strong", "กลิ่นแรง ใช้แค่ 1 หยดต่อสูตร": "Strong, use only 1 drop per formula", "กลิ่นแอลกอฮอล์ค่อยๆ ลดลง เขย่าเบาๆ สัปดาห์ละครั้ง": "The alcohol smell is fading. Swirl gently once a week", "กล่อง": "box", "กำลังซิงก์…": "Syncing…", "กำลังบ่ม": "Maturing", "กำลังเชื่อม…": "Connecting…", "กำไร ": "Profit ", "กำไร/ขวด": "Profit/bottle", "ก่อนผสม": "Before mixing", "ก่อนเริ่ม": "Before you start", "ขวด": "bottles", "ขวดถัดไปพร้อม ": "Next bottle ready ", "ขวดที่บ่มครบแล้ว": "Bottles fully matured", "ขวดสเปรย์ 10 ml": "Spray bottle 10 ml", "ขวดสเปรย์ 30 ml": "Spray bottle 30 ml", "ขวดสเปรย์ 50 ml": "Spray bottle 50 ml", "ขวดสเปรย์แก้ว 10ml สีชา": "amber glass spray bottle 10ml", "ขวดสเปรย์แก้วสีชา 10 ml": "Amber glass spray bottle 10 ml", "ขวดหยดแก้ว 5 ml": "Glass dropper bottle 5 ml", "ขวดหยดแก้ว 5ml": "glass dropper bottle 5ml", "ขวดเล็กเปลืองน้อย ถ้าไม่ชอบก็ไม่เสียดาย ได้สูตรที่ใช่แล้วค่อยขยายเป็น 30 หรือ 50 ml": "Small bottles waste little. Once a formula is right, scale up to 30 or 50 ml", "ขั้น": "steps", "ขาย ฿": "sell ฿", "คงเหลือ (": "On hand (", "ความปลอดภัย": "Safety", "คะแนน ": "Rating ", "คัดลอกอัตโนมัติไม่ได้ ข้อความอยู่ในช่องแล้ว กดคัดลอกเองได้เลย": "Couldn't copy automatically. The text is in the box, copy it yourself", "คัดลอกแล้ว": "Copied", "คืนค่า preset": "Restore presets", "คืนค่า preset แล้ว กด ↶ ย้อน ได้ถ้าเปลี่ยนใจ": "Presets restored. Tap ↶ Undo if you change your mind", "ค้นในช้อปปี้: ": "Search Shopee: ", "จ": "Mon", "จดชั่วโมงที่กลิ่นอยู่": "Log how many hours it lasts", "จดทุกอย่าง": "Write everything down", "จมูกล้าเร็วกว่าที่คิด": "Your nose tires faster than you think", "จาก ": "of ", "จำเป็น": "Must", "ฉลาก": "Labels", "ฉีดที่ข้อมือ ต้นคอ หรือเสื้อผ้า แล้วปล่อยให้แห้งเอง การถูทำให้ Top ระเหยเร็วขึ้น": "Spray wrists, neck or clothes and let it dry. Rubbing makes the top notes vanish faster", "ฉีดแล้วดมตอน 1 นาที (Top) 30 นาที (Middle) และ 3 ชั่วโมง (Base) ตัดสินจากช่วง 30 นาทีขึ้นไป ไม่ใช่วินาทีแรก": "Smell at 1 minute (top), 30 minutes (middle) and 3 hours (base). Judge from 30 minutes on, not the first second", "ฉีดแล้วอย่าถู": "Spray, don't rub", "ฉุน": "harsh", "ชม.": "h", "ชั่ง ambroxan และทำสูตรซ้ำได้แม่นกว่านับหยด": "Weigh ambroxan and repeat formulas more precisely than counting drops", "ชา ส้มเขียว สดสุด": "Tea and green citrus, the freshest", "ชาเขียวใสบนมัสก์ผิว สะอาด ใส่ได้ทุกวัน": "Clear green tea over skin musk, clean, everyday", "ชิ้น": "pcs", "ชุด": "set", "ช่วงบ่ม": "Maturing", "ช่วงแช่เย็น ช่วยให้ตะกอนจับตัว แล้วกรองให้ใส": "Chilling phase: sediment settles, then filter it clear", "ช้อปปิ้ง": "Shopping", "ซิงก์แล้ว ": "Synced ", "ซิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง": "Sync failed, try again", "ซื้อมา (": "Bought (", "ซื้อแล้ว ": "Bought ", "ซ่อนแรงบันดาลใจ": "Hide inspiration", "ดม 3 ช่วงเวลา": "Smell at 3 moments", "ดมติดกันเกิน 3–4 ครั้งจะเริ่มแยกกลิ่นไม่ออก ให้พัก 5 นาที หรือดมผิวแขนตัวเองเพื่อรีเซ็ตจมูก": "After 3–4 sniffs in a row you stop telling scents apart. Rest 5 minutes or smell your own arm to reset", "ดมวัตถุดิบทีละตัวก่อน": "Smell each material on its own first", "ดมเช็กครั้งแรก": "First sniff check", "ดมเช็กสัปดาห์ที่ 1": "Sniff check, week 1", "ดมเช็กสัปดาห์ที่ 2": "Sniff check, week 2", "ดมเช็กสัปดาห์ที่ 4": "Sniff check, week 4", "ดมแล้วเป็นยังไง เช่น ส้มหายเร็ว musk ชัดขึ้น": "How does it smell? e.g. citrus fades fast, musk stronger", "ดอกส้ม ไม้ แมนสุด": "Orange blossom and woods, the most masculine", "ดอกส้มนุ่มบนผ้าสะอาด อุ่นแต่ไม่หวาน": "Soft orange blossom on clean linen, warm but not sweet", "ดอกไม้": "Floral", "ดาว": "stars", "ตอนดม": "Smelling", "ตอนปรับสูตร": "Adjusting", "ตอนใช้จริง": "Wearing", "ตั้งค่า": "Settings", "ตาชั่งดิจิตอล 0.01g": "digital scale 0.01g", "ตาชั่งดิจิทัล 0.01 g": "Digital scale 0.01 g", "ติดทน ": "lasts ", "ติดทนกี่ชั่วโมง (ถ้าใส่จริงแล้ว)": "Hours it lasted (if worn)", "ต่อขวด": "per bottle", "ต้นทุน ": "Cost ", "ต้นทุนจริงจะสูงกว่านี้ ใส่ราคาได้ที่หน้าสต็อก": "Real cost is higher. Add prices on the Stock page", "ต้นทุนรวม": "Total cost", "ต้นทุนรวม ": "Total cost ", "ต้องเป็นแบบ FCF จะไม่ทำให้ผิวไวต่อแดด": "Must be FCF so it doesn't make skin sun-sensitive", "ต้องใช้ ": "need ", "ถัดไป:": "Next:", "ถัดไป: ": "Next: ", "ถุงมือไนไตรล์": "Nitrile gloves", "ถ้าหา habanolide ไม่เจอ ให้ค้น galaxolide หรือ white musk fragrance oil": "If you can't find habanolide, search galaxolide or white musk fragrance oil", "ทดสอบแพ้ก่อนใช้": "Patch test before use", "ทั้งหมด": "All", "ทาด้านในข้อศอกนิดเดียว รอ 24 ชั่วโมง ถ้าแดง คัน หรือแสบ ห้ามใช้ต่อ": "Dab a little inside your elbow and wait 24 hours. If it's red, itchy or stings, don't use it", "ทำสำเนา": "Duplicate", "ทำแล้ว": "Done", "ทำแล้ว ": "Done ", "ที่สูตรด้านบนเพื่อเริ่มขวดแรก": "on a formula to start your first bottle", "ทุกขวด": "Every bottle", "นัด": "tasks", "นำเข้าแล้ว ": "Imported ", "น้อยไป อาจไม่ติดทนในอากาศร้อน ลองเพิ่ม musk หรือ ambroxan": "is too low and may not last in hot weather. Try more musk or ambroxan", "บรรจุภัณฑ์": "Packaging", "บันทึก": "Save", "บันทึกการดม": "Sniff log", "บาท)": "THB)", "บีกเกอร์แก้ว 25 ml": "Glass beaker 25 ml", "บีกเกอร์แก้ว 25ml": "glass beaker 25ml", "บ่ม": "Maturing", "บ่มครบสมบูรณ์ ถ้าเก็บดี กลิ่นจะนิ่งขึ้นอีกเรื่อยๆ": "Fully matured. Stored well, it keeps getting smoother", "บ่มอยู่ ": "maturing ", "ปฏิทิน": "Calendar", "ปิดท้าย": "Finish", "ปิดฝา เขย่าเบาๆ 30 วินาที": "Cap it and swirl gently for 30 seconds", "ผสม": "Mix", "ผสม ": "Mixed ", "ผสมขวดแรกเพื่อเริ่มนับ": "Mix a first bottle to start counting", "ผสมต่อได้ แต่สต็อกจะติดลบเป็น 0": "You can continue, but stock will bottom out at 0", "ผสมสูตรนี้": "Mix this formula", "ผสมในที่อากาศถ่ายเท ห่างเตาแก๊ส เทียน และบุหรี่ ปิดฝาขวดทุกครั้งที่ไม่ได้ใช้": "Mix in a ventilated spot away from stoves, candles and cigarettes. Cap bottles when not in use", "พ": "Wed", "พรุ่งนี้": "tomorrow", "พร้อม": "Ready", "พร้อม ": "ready ", "พร้อมใช้": "Ready", "พร้อมใช้ ลองใส่จริงแล้วจดว่ากลิ่นอยู่กี่ชั่วโมง": "Ready. Wear it and log how many hours it lasts", "พฤ": "Thu", "ภาพรวม": "Overview", "มะลิโปร่ง ช่วยให้นุ่ม": "airy jasmine, softens", "มัสก์ใสติดผิว ติดทนสุด": "Clear skin musk, the longest lasting", "มาร์จิ้นรวมค่าธรรมเนียมต้องน้อยกว่า 100%": "Margin plus fees must be under 100%", "มี ": "have ", "มีการแก้จากอีกเครื่อง ดึงข้อมูลล่าสุดแล้ว ": "Changed on another device, pulled latest ", "มือใหม่": "Beginner", "มูลค่าขายในมือ": "Sale value on hand", "มูลค่าสต็อก": "Stock value", "ยังคิดราคาไม่ครบ": "Prices incomplete", "ยังพอใช้ทุกรายการ": "Everything well stocked", "ยังไม่ถึงวันผสม": "Not mixed yet", "ยังไม่มีขวดที่บ่ม": "No bottles maturing", "ยังไม่มีขวดที่บ่ม ไปที่หน้าสูตรแล้วกด ": "No bottles maturing. Open a formula and tap ", "ยังไม่มีขวดที่บ่มอยู่ กด ": "No bottles maturing. Tap ", "ยังไม่มีขวดที่บ่มอยู่ เลือกสูตรแล้วกด ": "No bottles maturing. Pick a formula and tap ", "ยังไม่มีคะแนน": "No ratings yet", "ยังไม่มีราคา": "No price yet", "ยังไม่มีวัตถุดิบ เพิ่มจากด้านล่างได้เลย": "No materials yet. Add some below", "ยังไม่ได้ผูก KV (SCENT) ใน wrangler.jsonc หรือยังไม่ได้ตั้ง SYNC_KEY": "KV (SCENT) isn't bound in wrangler.jsonc or SYNC_KEY isn't set", "ยังไม่ได้เชื่อม": "Not connected", "ยังไม่ได้ใส่": "Not set", "ยังไม่ได้ใส่ราคา: ": "No price yet: ", "รหัสซิงก์": "Sync passphrase", "รหัสไม่ตรงกับ SYNC_KEY ใน Cloudflare": "Passphrase doesn't match SYNC_KEY in Cloudflare", "ระหว่างผสม": "While mixing", "ราคาขาย": "Sale price", "ราคาครบทุกรายการแล้ว ยังไม่รวมค่าส่งและค่ากล่อง ถ้ามีให้เพิ่มเป็นบรรจุภัณฑ์": "All prices set. Shipping and boxes aren't included; add them as packaging", "ราคาต่อ ": "Price per ", "ราคาที่จ่าย (บาท)": "Price paid (THB)", "รายการที่ติดตามอยู่": "Items tracked", "รายการใกล้หมด": "Running low", "ลด": "Decrease", "ลบ": "Delete", "ลบสูตร": "Delete formula", "ละลาย 10% แล้ว": "pre-diluted to 10%", "ลิตร": "litre", "วัตถุดิบ": "Materials", "วัน": "days", "วันก่อนเริ่ม": "days to start", "วันที่ ": "Day ", "วันนี้": "today", "วันนี้ต้องทำ": "Today", "วันนี้พักได้": "take the day off", "วันนี้ไม่มีงาน": "Nothing to do today", "ศ": "Fri", "ส": "Sat", "สดชื่น": "Fresh", "สติกเกอร์ฉลาก + ปากกากันน้ำ": "Label stickers + waterproof pen", "สติกเกอร์ฉลากเปล่า": "blank label stickers", "สต็อก": "Stock", "สต็อกใกล้หมด": "Low stock", "สต็อกไม่พอ: ": "Not enough stock: ", "สมดุลดี เหมาะกับอากาศร้อน ไม่ฉุน": "Well balanced for hot weather, not harsh", "สะอาด": "Clean", "สัปดาห์แรกกลิ่นแอลกอฮอล์จะแรงและกลิ่นยังแข็ง ทุกสูตรดูไม่ดีในวันแรก ให้รอดมวันที่ 7 และ 14 ก่อน": "In week one the alcohol is strong and the scent harsh. Every formula seems off on day one, so wait for days 7 and 14", "สูงไป อากาศร้อนจะฉุน ให้เติมแอลกอฮอล์": "is too high and will be harsh in the heat. Add alcohol", "สูตร": "Formulas", "สูตรขวดนี้": "This bottle's recipe", "สูตรนี้ยังไม่มีวัตถุดิบ": "This formula has no materials yet", "สูตรใหม่": "New formula", "ส่วนผสมกำลังเข้ากัน กลิ่นยังแข็งและมีแอลกอฮอล์ชัด ยังไม่ต้องตัดสิน": "Ingredients are blending. Still harsh with obvious alcohol, don't judge yet", "ส้มหวาน อุ่น สว่าง": "Sweet citrus, warm and bright", "หยด": "drops", "หยด · ": "drops · ", "หยด เกินแนะนำ (≤": "drops, above the advised (≤", "หยดก็เปลี่ยนกลิ่นได้": "drop can change the scent", "หยดจาก Base ขึ้นไป Top": "Drop from base up to top", "หยดตามลำดับ Base → Middle → Top": "Drop in order: Base → Middle → Top", "หยดแต่ละตัวลงกระดาษเทสแยกกัน เขียนชื่อกำกับไว้ แล้วดมทีละแผ่น จะรู้ว่าแต่ละตัวกลิ่นแบบไหน ก่อนเอามารวมกัน": "Put each on its own labelled blotter and smell them one by one, so you know each material before combining", "หลอดต่อ 1 กลิ่น กลิ่นจะไม่ปนกัน": "pipette per material so scents don't mix", "หลอดหยดแก้ว": "Glass pipettes", "หลังบ่มครบ ใส่จริง 1 วัน แล้วจดว่ากลิ่นอยู่กี่ชั่วโมง ใช้เทียบว่าสูตรไหนติดทนสุดในอากาศร้อน": "Once matured, wear it for a day and log the hours. Compare which formula lasts best in the heat", "หัวน้ำหอมรวม": "Total concentrate", "อ": "Tue", "อบอุ่น": "Warm", "อย่าตัดสินวันแรก": "Don't judge on day one", "ออฟไลน์ จะซิงก์เมื่อออนไลน์": "Offline, will sync when online", "ออฟไลน์ หรือเปิดนอกเว็บ Cloudflare จะซิงก์เมื่อออนไลน์": "Offline or opened outside the Cloudflare site; will sync when online", "อัน": "pcs", "อา": "Sun", "อาจฉุน": "may be harsh", "อีก ": "in ", "อุปกรณ์": "Equipment", "อ่อน": "light", "อ่อนมาก": "very light", "อ่อนไป จะติดทนน้อย": "is too low and won't last", "฿": "฿", "เก็บที่มืดและเย็น": "Store dark and cool", "เขียนชื่อสูตรกับวันที่ทำ": "Write the formula name and date", "เข้มข้น ": "Concentration ", "เครื่อง": "unit", "เครื่องนี้กับ cloud มีข้อมูลต่างกัน เลือกว่าจะใช้ชุดไหน": "This device and the cloud differ. Choose which to keep", "เชื่อมแล้ว · ใส่รหัสใหม่เพื่อเปลี่ยน": "Connected · enter a new passphrase to change", "เช่น Chemrich ฉลากต้องมี food grade และ fragrance free ห้ามแบบ denatured หรือที่ผสมมัสก์มาแล้ว": "e.g. Chemrich. Label must say food grade and fragrance free; avoid denatured or pre-musked", "เช่น กล่องกระดาษ": "e.g. paper box", "เตรียม: ใส่ถุงมือ วางหลอดหยดแยกตัวละหลอด": "Prep: gloves on, one pipette per material", "เติม": "Restock", "เติมแอลกอฮอล์": "Add alcohol", "เตือนเมื่อเหลือ (": "Warn at (", "เปิดสูตร": "Open", "เป็นผลึก ต้องละลายในแอลกอฮอล์ให้เป็น 10% ก่อนใช้": "Crystals; dissolve to 10% in alcohol before use", "เพิ่ม": "Increase", "เพิ่มบรรจุภัณฑ์": "Add packaging", "เพิ่มวัตถุดิบ": "Add material", "เพิ่มวัตถุดิบเพื่อเริ่ม": "Add materials to start", "เพื่อเริ่ม": "to start", "เมื่อวาน": "yesterday", "เยอะไป ส้มระเหยเร็ว กลิ่นจะหายไวในอากาศร้อน": "is too high. Citrus evaporates fast and fades quickly in the heat", "เริ่มจากขวด 10 ml": "Start with 10 ml bottles", "เลยมา ": "overdue ", "เลิกซิงก์แล้ว ข้อมูลยังอยู่ในเครื่องนี้": "Sync off. Data stays on this device", "เลือกร้านที่รีวิวว่าละอองละเอียด": "Pick a shop whose reviews mention a fine mist", "เลือกวัตถุดิบ…": "Choose a material…", "เอทานอล 95% food grade": "Ethanol 95% food grade", "แก้": "Edit", "แก้ทีละอย่าง": "Change one thing at a time", "แช่ตู้เย็น 24–48 ชม.": "Chill in the fridge 24–48 h", "แนะนำ": "Nice to have", "แปะฉลาก ชื่อสูตรและวันที่": "Label it with the name and date", "แผ่น": "sheets", "แพงสุดในลิสต์ ถ้างบจำกัดใช้แบบ fragrance oil ไปก่อน": "Priciest on the list; on a budget, start with a fragrance oil", "แพ็ก": "pack", "แรงบันดาลใจ": "Inspiration", "แล้วเปลี่ยนแค่วัตถุดิบเดียว 1–2 หยดต่อรอบ จะรู้ชัดว่าอะไรทำให้กลิ่นเปลี่ยน": "and change just one material by 1–2 drops per round, so you know exactly what changed the scent", "แสดงแรงบันดาลใจ": "Show inspiration", "แอลกอฮอล์": "Alcohol", "แอลกอฮอล์ ": "Alcohol ", "แอลกอฮอล์ 95%": "Alcohol 95%", "แอลกอฮอล์ติดไฟ": "Alcohol is flammable", "แอลกอฮอล์และบรรจุภัณฑ์": "Alcohol and packaging", "ใกล้หมด": "low", "ใกล้หมด: ": "Running low: ", "ใช้กับขวด": "Used for", "ใช้ข้อมูลจาก cloud แล้ว ": "Using cloud data ", "ใช้โหมดผสมในแอปติ๊กไปทีละรายการ ถ้าเผลอใส่เกินให้จดลงโน้ตทันที จะได้รู้ว่าขวดนี้ต่างจากสูตรตรงไหน": "Tick items off in mixing mode. If you overpour, note it right away so you know how this bottle differs", "ใช้ในสูตร Blossom Woods": "Used in Blossom Woods", "ใช้ในสูตร Mountain Tea": "Used in Mountain Tea", "ใช้ในสูตร White Sun": "Used in White Sun", "ใช้ได้แล้ว": "ready to use", "ในขวด 10 ml หยดเดียวคือราว 0.5% ของทั้งขวด ตัวแรงอย่าง cardamom หรือ patchouli หยดเดียวก็ได้กลิ่นชัด": "In a 10 ml bottle one drop is about 0.5%. With strong ones like cardamom or patchouli a single drop is clearly noticeable", "ใบ": "pcs", "ใส่ ambroxan 10% และแบ่งหัวน้ำหอม": "For 10% ambroxan and decanting oils", "ใส่จริง แล้วจดว่าติดทนกี่ชั่วโมง": "Wear it and log how many hours it lasts", "ใส่ตัวหนักก่อน ตัวที่ระเหยเร็วใส่ทีหลัง และใช้หลอดหยดแยกตัวละหลอด กลิ่นจะไม่ปนกัน": "Heavy materials first, fast evaporators last, with a separate pipette each so nothing cross-contaminates", "ไซริงค์ 10 ml ไม่มีเข็ม": "10 ml syringe, no needle", "ไซริงค์ 10ml ไม่มีเข็ม": "10ml syringe no needle", "ไม่ถูกต้อง": "invalid", "ไม่ผูก": "Not linked", "ไม่พบ /api/state ต้องเปิดจากเว็บ Cloudflare": "/api/state not found; open from the Cloudflare site", "ไม่มีชื่อ": "Untitled", "ไม่มีนัด": "No tasks", "ไม้": "Woody", "ไม้แห้ง ชา สไปซ์บางๆ สำหรับกลางคืน": "Dry woods, tea and a hint of spice, for evenings", "ไว้ตวงแอลกอฮอล์": "For measuring alcohol", "ไว้ในตู้หรือลิ้นชัก ห่างแดดและความร้อน ห้ามทิ้งไว้ในรถ ความร้อนทำให้กลิ่นเพี้ยนเร็ว": "Keep it in a cupboard or drawer, away from sun and heat. Never leave it in a car; heat spoils scent fast", "+ วัตถุดิบใหม่": "+ New material", "+ เพิ่ม": "+ Add", "1 หยด ≈ 0.05 ml · Ambroxan ในสูตรคือแบบละลาย 10%": "1 drop ≈ 0.05 ml · Ambroxan in formulas is the 10% dilution", "Cloudflare → Storage & Databases → KV → สร้าง namespace ชื่อ": "Cloudflare → Storage & Databases → KV → create a namespace named", "ml รวมในขวด": "ml total in bottle", "ml หัวน้ำหอม": "ml concentrate", "ml แอลกอฮอล์": "ml alcohol", "ขนาด ml": "Size ml", "ขยายขวด": "Scale", "ขยายสูตร": "Scale", "ขวด 30 ml": "30 ml bottle", "ขวดที่บ่มอยู่": "Maturing bottles", "ของ repo (ส่ง ID ให้ Claude ใส่ให้ได้)": "in the repo (or send the ID to Claude)", "ของ scent.sunn": "of scent.sunn", "ของที่ต้องซื้อ": "What to buy", "ของในสต็อก": "In stock", "คลังสูตร": "Formula library", "คลังสูตร →": "Library →", "ความเข้มข้น": "Concentration", "ความเข้มข้น %": "Concentration %", "คัดลอก JSON": "Copy JSON", "คาแรกเตอร์": "Character", "คาแรกเตอร์กลิ่น": "Scent character", "ค่าธรรมเนียมขาย %": "Selling fees %", "ชื่อวัตถุดิบ": "Material name", "ชื่อสูตร": "Formula name", "ช้อปปิ้งลิสต์": "Shopping list", "ซิงก์": "Sync", "ซิงก์ข้ามเครื่อง": "Sync across devices", "ดมเช็ก": "Sniff check", "ดูทั้งหมด →": "See all →", "ตามขนาดที่ต้องการ": "at any bottle size", "ต้นทุนต่อขวด": "Cost per bottle", "ทั้งหมดในช้อปปี้": "all on Shopee", "ทำขวดจริง": "Make real bottles", "ทีละหยด": "drop by drop", "ที่ตั้งไว้ใน Cloudflare ทุกเครื่องที่ใส่รหัสเดียวกันจะเห็นสูตร ขวดที่บ่ม และบันทึกชุดเดียวกัน แก้ที่ไหนก็ซิงก์ให้เองภายในไม่กี่วินาที": "set in Cloudflare. Every device with the same passphrase sees the same formulas, bottles and logs, synced within seconds", "นับถอยหลังทุกขวด": "countdown for every bottle", "นำเข้า": "Import", "บ่ม (สัปดาห์)": "Mature (weeks)", "ปฏิทินบ่ม": "Maturing calendar", "ประเมินติดทน": "Longevity check", "ปรับสูตร": "Adjust", "ปิด": "Close", "มาร์จิ้น %": "Margin %", "มาร์จิ้น 65% หมายถึงกำไร 65% ของราคาขาย ราคาขาย = ต้นทุน ÷ (1 − มาร์จิ้น − ค่าธรรมเนียม) เท่ากับราว 2.9 เท่าของต้นทุนเมื่อไม่มีค่าธรรมเนียม ราคาปัดขึ้นเป็นหลักสิบ ใส่ราคาวัตถุดิบที่หน้าสต็อกก่อน ตัวเลขถึงจะครบ": "A 65% margin means 65% of the sale price is profit. Price = cost ÷ (1 − margin − fees), about 2.9× cost with no fees, rounded up to the nearest 10. Add material prices on the Stock page for complete numbers", "รอ deploy เสร็จ แล้วกลับมาใส่รหัสที่ช่องนี้": "Wait for the deploy, then enter the passphrase here", "วันที่ผสม": "Mix date", "วาง JSON ที่นี่": "Paste JSON here", "สมดุลชั้นกลิ่น": "Layer balance", "สำรองและย้ายข้อมูล": "Backup and transfer", "สำหรับมือใหม่": "for beginners", "สูตรของฉัน": "My formulas", "สูตรเก็บอยู่ในเบราว์เซอร์นี้เท่านั้น ก่อนย้ายเครื่องหรือย้ายเว็บ ให้คัดลอก JSON ไปเก็บ แล้ววางกลับที่ปลายทาง": "Without sync, data lives only in this browser. Copy the JSON before switching devices or sites, then paste it on the other side", "หักอัตโนมัติตอนผสม": "deducted when you mix", "อัตโนมัติ": "Auto", "เคล็ดลับ": "Tips", "เคล็ดลับวันนี้": "Tip of the day", "เชื่อม": "Connect", "เช่น อยากลองเพิ่ม musk อีก 2 หยดในขวดหน้า": "e.g. try 2 more drops of musk next bottle", "เดือนก่อน": "Previous month", "เดือนถัดไป": "Next month", "เริ่มบ่ม": "Start maturing", "เลิกซิงก์เครื่องนี้": "Stop syncing this device", "เส้นประคือช่วงที่เหมาะกับอากาศร้อน: Top 15–30%, Middle 25–40%, Base 35–50%": "Dashed lines show the hot-weather sweet spot: Top 15–30%, Middle 25–40%, Base 35–50%", "แช่เย็น": "Chill", "แรงบันดาลใจจาก": "Inspired by", "และการแจ้งเตือน": "and reminders", "และราคาขายแนะนำ": "and suggested price", "และสำรองข้อมูล": "and backup", "แล้วคัดลอก Namespace ID": "and copy its Namespace ID", "แอลกอฮอล์ ml": "Alcohol ml", "โทน": "Tone", "โทนกลิ่น": "Scent tone", "โน้ตสูตร": "Formula notes", "ใช้ข้อมูลจาก cloud": "Use cloud data", "ใช้ข้อมูลเครื่องนี้แทน": "Keep this device's data", "ใส่ ID ใน": "Put the ID in", "ใส่รหัสที่ตั้งเอง": "with your own passphrase", "ใส่รหัสเดียวกับ": "Enter the same passphrase as", "ไฟล์นี้จะใส่ทุกนัดที่ยังไม่ได้ทำลงในแอป Calendar พร้อมแจ้งเตือนตอน 9 โมงเช้าของวันนั้น ถ้าเพิ่มขวดใหม่ ให้กดอีกครั้งเพื่ออัปเดต ต้องเปิดจากเว็บจริงบน Safari จึงจะกดได้": "Adds every open task to the Calendar app with a 9 AM alert on the day. Tap again after adding bottles. Works from the live site in Safari", "← คลังสูตร": "← Library", "→ Settings → Variables and Secrets → เพิ่ม Secret ชื่อ": "→ Settings → Variables and Secrets → add a Secret named", "↶ ย้อน": "↶ Undo", "＋ เพิ่มเตือนลงปฏิทิน iPhone": "＋ Add reminders to iPhone Calendar"};
+const L_=s=>LANG==='en'?(EN[s]??s):s;
+const LOC=LANG==='en'?'en-GB':'th-TH';
+document.documentElement.lang=LANG;
+if(LANG==='en'){
+  const tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>/[\u0E00-\u0E7F]/.test(n.nodeValue)&&!n.parentElement.closest('script,style')?1:3});
+  const ns=[];while(tw.nextNode())ns.push(tw.currentNode);
+  ns.forEach(n=>{const v=n.nodeValue,c=v.trim();if(EN[c]!=null)n.nodeValue=v.replace(c,EN[c])});
+  document.querySelectorAll('[placeholder],[aria-label],[title]').forEach(e=>['placeholder','aria-label','title'].forEach(a=>{const v=e.getAttribute(a);if(v&&EN[v]!=null)e.setAttribute(a,EN[v])}));
+}
 const L={top:{n:'Top',c:'var(--top)'},mid:{n:'Middle',c:'var(--mid)'},base:{n:'Base',c:'var(--base)'}};
 const LIB0=[
  {id:'bergamot',n:'Bergamot FCF',l:'top'},{id:'mandarin',n:'Mandarin',l:'top'},{id:'petitgrain',n:'Petitgrain',l:'top'},
- {id:'cardamom',n:'Cardamom',l:'top',s:3,h:'กลิ่นแรง'},
- {id:'neroli',n:'Neroli / Orange blossom',l:'mid'},{id:'hedione',n:'Hedione',l:'mid',h:'มะลิโปร่ง ช่วยให้นุ่ม'},{id:'greentea',n:'Green tea',l:'mid'},
- {id:'ambroxan',n:'Ambroxan 10%',l:'base',h:'ละลาย 10% แล้ว'},{id:'isoe',n:'Iso E Super',l:'base',s:10},{id:'musk',n:'White musk',l:'base'},
- {id:'benzoin',n:'Benzoin',l:'base'},{id:'vetiver',n:'Vetiver',l:'base',s:3,h:'กลิ่นแรง'},{id:'patchouli',n:'Patchouli',l:'base',s:3,h:'กลิ่นแรง'}
+ {id:'cardamom',n:'Cardamom',l:'top',s:3,h:L_('กลิ่นแรง')},
+ {id:'neroli',n:'Neroli / Orange blossom',l:'mid'},{id:'hedione',n:'Hedione',l:'mid',h:L_('มะลิโปร่ง ช่วยให้นุ่ม')},{id:'greentea',n:'Green tea',l:'mid'},
+ {id:'ambroxan',n:'Ambroxan 10%',l:'base',h:L_('ละลาย 10% แล้ว')},{id:'isoe',n:'Iso E Super',l:'base',s:10},{id:'musk',n:'White musk',l:'base'},
+ {id:'benzoin',n:'Benzoin',l:'base'},{id:'vetiver',n:'Vetiver',l:'base',s:3,h:L_('กลิ่นแรง')},{id:'patchouli',n:'Patchouli',l:'base',s:3,h:L_('กลิ่นแรง')}
 ];
 const PRE=[
- {id:'p1',name:'Second Skin',ref:'Another 13',desc:'มัสก์ใสติดผิว ติดทนสุด',alc:7,items:[['bergamot',3],['petitgrain',1],['neroli',2],['hedione',6],['ambroxan',12],['isoe',8],['musk',8]]},
- {id:'p2',name:'White Sun',ref:'Soleil Neige',desc:'ส้มหวาน อุ่น สว่าง',alc:7,items:[['bergamot',5],['mandarin',2],['neroli',7],['hedione',4],['ambroxan',6],['isoe',3],['musk',8],['benzoin',5]]},
- {id:'p3',name:'Mountain Tea',ref:'Thé Yulong',desc:'ชา ส้มเขียว สดสุด',alc:7,items:[['bergamot',3],['mandarin',4],['petitgrain',3],['cardamom',1],['neroli',4],['hedione',3],['greentea',7],['ambroxan',1],['isoe',5],['musk',7],['vetiver',2]]},
- {id:'p4',name:'Blossom Woods',ref:'MYSLF',desc:'ดอกส้ม ไม้ แมนสุด',alc:7,items:[['bergamot',6],['cardamom',1],['neroli',9],['hedione',3],['ambroxan',7],['isoe',5],['musk',6],['patchouli',3]]},
- {id:'p5',name:'Tea Skin',ref:'Yulong × Another 13',desc:'ชาเขียวใสบนมัสก์ผิว สะอาด ใส่ได้ทุกวัน',alc:7,items:[['bergamot',4],['mandarin',3],['neroli',2],['hedione',4],['greentea',7],['ambroxan',9],['isoe',4],['musk',7]]},
- {id:'p6',name:'Bloom Linen',ref:'Soleil Neige × MYSLF',desc:'ดอกส้มนุ่มบนผ้าสะอาด อุ่นแต่ไม่หวาน',alc:7,items:[['bergamot',4],['mandarin',3],['cardamom',1],['neroli',10],['hedione',4],['ambroxan',5],['isoe',2],['musk',8],['benzoin',3]]},
- {id:'p7',name:'Quiet Woods',ref:'MYSLF × Yulong × Another 13',desc:'ไม้แห้ง ชา สไปซ์บางๆ สำหรับกลางคืน',alc:7,items:[['bergamot',4],['petitgrain',2],['cardamom',2],['neroli',5],['hedione',4],['greentea',3],['ambroxan',6],['isoe',8],['musk',2],['vetiver',2],['patchouli',2]]}
+ {id:'p1',name:'Second Skin',ref:'Another 13',desc:L_('มัสก์ใสติดผิว ติดทนสุด'),alc:7,items:[['bergamot',3],['petitgrain',1],['neroli',2],['hedione',6],['ambroxan',12],['isoe',8],['musk',8]]},
+ {id:'p2',name:'White Sun',ref:'Soleil Neige',desc:L_('ส้มหวาน อุ่น สว่าง'),alc:7,items:[['bergamot',5],['mandarin',2],['neroli',7],['hedione',4],['ambroxan',6],['isoe',3],['musk',8],['benzoin',5]]},
+ {id:'p3',name:'Mountain Tea',ref:'Thé Yulong',desc:L_('ชา ส้มเขียว สดสุด'),alc:7,items:[['bergamot',3],['mandarin',4],['petitgrain',3],['cardamom',1],['neroli',4],['hedione',3],['greentea',7],['ambroxan',1],['isoe',5],['musk',7],['vetiver',2]]},
+ {id:'p4',name:'Blossom Woods',ref:'MYSLF',desc:L_('ดอกส้ม ไม้ แมนสุด'),alc:7,items:[['bergamot',6],['cardamom',1],['neroli',9],['hedione',3],['ambroxan',7],['isoe',5],['musk',6],['patchouli',3]]},
+ {id:'p5',name:'Tea Skin',ref:'Yulong × Another 13',desc:L_('ชาเขียวใสบนมัสก์ผิว สะอาด ใส่ได้ทุกวัน'),alc:7,items:[['bergamot',4],['mandarin',3],['neroli',2],['hedione',4],['greentea',7],['ambroxan',9],['isoe',4],['musk',7]]},
+ {id:'p6',name:'Bloom Linen',ref:'Soleil Neige × MYSLF',desc:L_('ดอกส้มนุ่มบนผ้าสะอาด อุ่นแต่ไม่หวาน'),alc:7,items:[['bergamot',4],['mandarin',3],['cardamom',1],['neroli',10],['hedione',4],['ambroxan',5],['isoe',2],['musk',8],['benzoin',3]]},
+ {id:'p7',name:'Quiet Woods',ref:'MYSLF × Yulong × Another 13',desc:L_('ไม้แห้ง ชา สไปซ์บางๆ สำหรับกลางคืน'),alc:7,items:[['bergamot',4],['petitgrain',2],['cardamom',2],['neroli',5],['hedione',4],['greentea',3],['ambroxan',6],['isoe',8],['musk',2],['vetiver',2],['patchouli',2]]}
 ];
 const KEY='scentlab.v1';
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -595,7 +615,7 @@ const mat=id=>S.lib.find(m=>m.id===id)||{id,n:id,l:'mid'};
 const uid=()=>Math.random().toString(36).slice(2,9);
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const fmt=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('en-US',{maximumFractionDigits:d});
-const grade=c=>c>=.2?'EDP':c>=.15?'EDP อ่อน':c>=.05?'EDT':'อ่อนมาก';
+const grade=c=>c>=.2?'EDP':c>=.15?'EDP '+L_('อ่อน'):c>=.05?'EDT':L_('อ่อนมาก');
 
 function calc(f){
   const tot=f.items.reduce((a,[,d])=>a+(+d||0),0), lay={top:0,mid:0,base:0};
@@ -604,44 +624,44 @@ function calc(f){
   return {tot,lay,oil,alc,conc:oil+alc?oil/(oil+alc):0};
 }
 
-function renderTabs(){$('tabs').innerHTML=S.forms.map(f=>`<button data-id="${esc(f.id)}" class="${f.id===S.cur?'on':''}">${esc(f.name||'ไม่มีชื่อ')}</button>`).join('')}
+function renderTabs(){$('tabs').innerHTML=S.forms.map(f=>`<button data-id="${esc(f.id)}" class="${f.id===S.cur?'on':''}">${esc(f.name||L_('ไม่มีชื่อ'))}</button>`).join('')}
 function renderAddSel(){
   const used=new Set(F().items.map(i=>i[0]));
-  $('addSel').innerHTML='<option value="">เลือกวัตถุดิบ…</option>'+['top','mid','base'].map(l=>`<optgroup label="${L[l].n}">`+S.lib.filter(m=>m.l===l&&!used.has(m.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.n)}</option>`).join('')+'</optgroup>').join('');
+  $('addSel').innerHTML='<option value="">'+L_('เลือกวัตถุดิบ…')+'</option>'+['top','mid','base'].map(l=>`<optgroup label="${L[l].n}">`+S.lib.filter(m=>m.l===l&&!used.has(m.id)).map(m=>`<option value="${esc(m.id)}">${esc(m.n)}</option>`).join('')+'</optgroup>').join('');
 }
 function renderRows(){
   const f=F(),c=calc(f);let h='';
   ['top','mid','base'].forEach(l=>{
     const its=f.items.map((it,i)=>[it,i]).filter(([it])=>mat(it[0]).l===l);
     if(!its.length)return;
-    h+=`<tr class="g"><td colspan="4"><span class="ld" style="background:${L[l].c}"></span>${L[l].n} · <span class="n">${c.lay[l]}</span> หยด</td></tr>`;
+    h+=`<tr class="g"><td colspan="4"><span class="ld" style="background:${L[l].c}"></span>${L[l].n} · <span class="n">${c.lay[l]}</span> ${L_('หยด')}</td></tr>`;
     its.forEach(([[id,d],i])=>{const m=mat(id),over=m.s&&d>m.s;
-      h+=`<tr><td class="mat">${esc(m.n)}${over?'<span class="pill w">ฉุน</span>':''}${m.h?`<small>${esc(m.h)}</small>`:''}</td>
-      <td><div class="st"><button data-a="dec" data-i="${i}" aria-label="ลด">−</button><input class="n" type="number" inputmode="decimal" min="0" value="${+d||0}" data-a="set" data-i="${i}" aria-label="${esc(m.n)} หยด"><button data-a="inc" data-i="${i}" aria-label="เพิ่ม">+</button></div></td>
-      <td class="pc n">${c.tot?fmt(d/c.tot*100,0):0}%</td><td><button class="rm" data-a="rm" data-i="${i}" aria-label="ลบ">×</button></td></tr>`});
+      h+=`<tr><td class="mat">${esc(m.n)}${over?'<span class="pill w">'+L_('ฉุน')+'</span>':''}${m.h?`<small>${esc(L_(m.h))}</small>`:''}</td>
+      <td><div class="st"><button data-a="dec" data-i="${i}" aria-label="${L_('ลด')}">−</button><input class="n" type="number" inputmode="decimal" min="0" value="${+d||0}" data-a="set" data-i="${i}" aria-label="${esc(m.n)} ${L_('หยด')}"><button data-a="inc" data-i="${i}" aria-label="${L_('เพิ่ม')}">+</button></div></td>
+      <td class="pc n">${c.tot?fmt(d/c.tot*100,0):0}%</td><td><button class="rm" data-a="rm" data-i="${i}" aria-label="${L_('ลบ')}">×</button></td></tr>`});
   });
-  $('rows').innerHTML=h||'<tr><td style="color:var(--mute);padding:20px 4px">ยังไม่มีวัตถุดิบ เพิ่มจากด้านล่างได้เลย</td></tr>';
+  $('rows').innerHTML=h||'<tr><td style="color:var(--mute);padding:20px 4px">'+L_('ยังไม่มีวัตถุดิบ เพิ่มจากด้านล่างได้เลย')+'</td></tr>';
 }
 function renderStats(){
   const f=F(),c=calc(f),p=l=>c.tot?c.lay[l]/c.tot*100:0;
-  $('bDrops').textContent=c.tot+' หยด';$('sOil').textContent=fmt(c.oil,2);
+  $('bDrops').textContent=c.tot+' '+L_('หยด');$('sOil').textContent=fmt(c.oil,2);
   $('sConc').textContent=fmt(c.conc*100,1)+'%';$('bGrade').textContent=grade(c.conc);
   $('sTotal').textContent=fmt(c.oil+c.alc,1);
   const total=c.oil+c.alc||1;
   $('tube').innerHTML=[['rgba(255,255,255,.08)',c.alc],[L.top.c,c.lay.top*S.dropMl],[L.mid.c,c.lay.mid*S.dropMl],[L.base.c,c.lay.base*S.dropMl]].map(([col,v])=>`<div style="height:${v/total*100}%;background:${col};opacity:.85"></div>`).join('');
-  $('legend').innerHTML=['top','mid','base'].map(l=>`<span><b style="background:${L[l].c}"></b>${L[l].n} <span class="n">${fmt(p(l),0)}%</span></span>`).join('')+`<span>แอลกอฮอล์ <span class="n">${fmt(c.alc,1)} ml</span></span>`;
-  $('dots').innerHTML=['top','mid','base'].map(l=>`<span style="background:${L[l].c}" class="n">${c.lay[l]}</span>`).join('')+`<span class="tot n">${c.tot}</span><button id="dotAdd" aria-label="เพิ่มวัตถุดิบ">+</button>`;
+  $('legend').innerHTML=['top','mid','base'].map(l=>`<span><b style="background:${L[l].c}"></b>${L[l].n} <span class="n">${fmt(p(l),0)}%</span></span>`).join('')+`<span>${L_('แอลกอฮอล์ ')}<span class="n">${fmt(c.alc,1)} ml</span></span>`;
+  $('dots').innerHTML=['top','mid','base'].map(l=>`<span style="background:${L[l].c}" class="n">${c.lay[l]}</span>`).join('')+`<span class="tot n">${c.tot}</span><button id="dotAdd" aria-label="${L_('เพิ่มวัตถุดิบ')}">+</button>`;
   const nb=(S.batches||[]).filter(b=>b.fid===f.id&&diff(b.made,today())<b.weeks*7).length;
-  $('summary').innerHTML=`<b>${f.items.length} วัตถุดิบ</b> · Top ${fmt(p('top'),0)}% · Middle ${fmt(p('mid'),0)}% · Base ${fmt(p('base'),0)}%`+(nb?` · บ่มอยู่ ${nb} ขวด`:'');
+  $('summary').innerHTML=`<b>${f.items.length} ${L_('วัตถุดิบ')}</b> · Top ${fmt(p('top'),0)}% · Middle ${fmt(p('mid'),0)}% · Base ${fmt(p('base'),0)}%`+(nb?` · ${L_('บ่มอยู่ ')}${nb} ${L_('ขวด')}`:'');
   const w=[];
   if(c.tot){
-    if(p('base')<30)w.push(`Base ${fmt(p('base'),0)}% น้อยไป อาจไม่ติดทนในอากาศร้อน ลองเพิ่ม musk หรือ ambroxan`);
-    if(p('top')>35)w.push(`Top ${fmt(p('top'),0)}% เยอะไป ส้มระเหยเร็ว กลิ่นจะหายไวในอากาศร้อน`);
-    f.items.forEach(([id,d])=>{const m=mat(id);if(m.s&&d>m.s)w.push(`${m.n} ${d} หยด เกินแนะนำ (≤${m.s}) อาจฉุน`)});
-    if(c.conc>.26)w.push(`เข้มข้น ${fmt(c.conc*100,0)}% สูงไป อากาศร้อนจะฉุน ให้เติมแอลกอฮอล์`);
-    if(c.conc<.12&&c.alc)w.push(`เข้มข้น ${fmt(c.conc*100,0)}% อ่อนไป จะติดทนน้อย`);
+    if(p('base')<30)w.push(`Base ${fmt(p('base'),0)}% ${L_('น้อยไป อาจไม่ติดทนในอากาศร้อน ลองเพิ่ม musk หรือ ambroxan')}`);
+    if(p('top')>35)w.push(`Top ${fmt(p('top'),0)}% ${L_('เยอะไป ส้มระเหยเร็ว กลิ่นจะหายไวในอากาศร้อน')}`);
+    f.items.forEach(([id,d])=>{const m=mat(id);if(m.s&&d>m.s)w.push(`${m.n} ${d} ${L_('หยด เกินแนะนำ (≤')}${m.s}) ${L_('อาจฉุน')}`)});
+    if(c.conc>.26)w.push(`${L_('เข้มข้น ')}${fmt(c.conc*100,0)}% ${L_('สูงไป อากาศร้อนจะฉุน ให้เติมแอลกอฮอล์')}`);
+    if(c.conc<.12&&c.alc)w.push(`${L_('เข้มข้น ')}${fmt(c.conc*100,0)}% ${L_('อ่อนไป จะติดทนน้อย')}`);
   }
-  $('warns').innerHTML=c.tot?(w.length?w.map(t=>`<p>${esc(t)}</p>`).join(''):'<p class="ok">สมดุลดี เหมาะกับอากาศร้อน ไม่ฉุน</p>'):'<p class="ok">เพิ่มวัตถุดิบเพื่อเริ่ม</p>';
+  $('warns').innerHTML=c.tot?(w.length?w.map(t=>`<p>${esc(t)}</p>`).join(''):'<p class="ok">'+L_('สมดุลดี เหมาะกับอากาศร้อน ไม่ฉุน')+'</p>'):'<p class="ok">'+L_('เพิ่มวัตถุดิบเพื่อเริ่ม')+'</p>';
   const rng={top:[15,30],mid:[25,40],base:[35,50]};
   $('bars').innerHTML=['top','mid','base'].map(l=>`<div class="bar"><span>${L[l].n}</span><i><u style="left:${rng[l][0]}%;width:${rng[l][1]-rng[l][0]}%"></u><b style="width:${Math.min(100,p(l))}%;background:${L[l].c}"></b></i><span class="n">${fmt(p(l),0)}%</span></div>`).join('');
 }
@@ -650,27 +670,27 @@ function renderScale(){
   $('sizes').innerHTML=[10,30,50,100].map(v=>`<button data-ml="${v}" class="${ml===v?'on':''}">${v} ml</button>`).join('');
   if(!c.tot){$('scaled').innerHTML='';return}
   const oilMl=ml*cc,k=oilMl/S.dropMl/c.tot;let rows='',sum=0;
-  ['top','mid','base'].forEach(l=>f.items.filter(([id])=>mat(id).l===l).forEach(([id,d])=>{const n=Math.round(d*k);sum+=n;rows+=`<tr><td><span class="ld" style="background:${L[l].c}"></span>${esc(mat(id).n)}</td><td class="n">${n} หยด</td></tr>`}));
-  $('scaled').innerHTML=rows+`<tr class="s"><td>หัวน้ำหอมรวม</td><td class="n">${sum} หยด · ${fmt(sum*S.dropMl,2)} ml</td></tr><tr class="s"><td>แอลกอฮอล์</td><td class="n">${fmt(ml-oilMl,1)} ml</td></tr>`;
+  ['top','mid','base'].forEach(l=>f.items.filter(([id])=>mat(id).l===l).forEach(([id,d])=>{const n=Math.round(d*k);sum+=n;rows+=`<tr><td><span class="ld" style="background:${L[l].c}"></span>${esc(mat(id).n)}</td><td class="n">${n} ${L_('หยด')}</td></tr>`}));
+  $('scaled').innerHTML=rows+`<tr class="s"><td>${L_('หัวน้ำหอมรวม')}</td><td class="n">${sum} ${L_('หยด · ')}${fmt(sum*S.dropMl,2)} ml</td></tr><tr class="s"><td>${L_('แอลกอฮอล์')}</td><td class="n">${fmt(ml-oilMl,1)} ml</td></tr>`;
 }
 const SHOP=[
- ['แอลกอฮอล์',[['alc','เอทานอล 95% food grade','1 ลิตร','ethyl alcohol 95% food grade','must','เช่น Chemrich ฉลากต้องมี food grade และ fragrance free ห้ามแบบ denatured หรือที่ผสมมัสก์มาแล้ว']]],
- ['Top',[['s_berg','Bergamot FCF','10 ml','bergamot FCF essential oil','must','ต้องเป็นแบบ FCF จะไม่ทำให้ผิวไวต่อแดด'],['s_mand','Mandarin','10 ml','mandarin essential oil','must',''],['s_petit','Petitgrain','10 ml','petitgrain essential oil','must',''],['s_card','Cardamom','5–10 ml','cardamom essential oil','rec','กลิ่นแรง ใช้แค่ 1 หยดต่อสูตร']]],
- ['Middle',[['s_ner','Neroli / Orange blossom','5–10 ml','neroli oil','must','แพงสุดในลิสต์ ถ้างบจำกัดใช้แบบ fragrance oil ไปก่อน'],['s_hed','Hedione','10 g','hedione','must','กลิ่นมะลิโปร่ง ช่วยให้สูตรนุ่ม'],['s_tea','Green tea','10 ml','green tea fragrance oil','must','ใช้ในสูตร Mountain Tea']]],
- ['Base',[['s_amb','Ambroxan','5 g','ambroxan','must','เป็นผลึก ต้องละลายในแอลกอฮอล์ให้เป็น 10% ก่อนใช้'],['s_iso','Iso E Super','30 g','iso e super','must',''],['s_musk','White musk','10–30 g','habanolide','must','ถ้าหา habanolide ไม่เจอ ให้ค้น galaxolide หรือ white musk fragrance oil'],['s_benz','Benzoin','10 ml','benzoin resinoid','rec','ใช้ในสูตร White Sun'],['s_vet','Vetiver','5–10 ml','vetiver essential oil','rec','ใช้ในสูตร Mountain Tea'],['s_pat','Patchouli','5–10 ml','patchouli essential oil','rec','ใช้ในสูตร Blossom Woods']]],
- ['อุปกรณ์',[['e_spray','ขวดสเปรย์แก้วสีชา 10 ml','8 ใบ','ขวดสเปรย์แก้ว 10ml สีชา','must','เลือกร้านที่รีวิวว่าละอองละเอียด'],['e_drop','ขวดหยดแก้ว 5 ml','8 ใบ','ขวดหยดแก้ว 5ml','must','ใส่ ambroxan 10% และแบ่งหัวน้ำหอม'],['e_beak','บีกเกอร์แก้ว 25 ml','3 ใบ','บีกเกอร์แก้ว 25ml','must',''],['e_pip','หลอดหยดแก้ว','15 อัน','หลอดหยดแก้ว','must','1 หลอดต่อ 1 กลิ่น กลิ่นจะไม่ปนกัน'],['e_syr','ไซริงค์ 10 ml ไม่มีเข็ม','2 อัน','ไซริงค์ 10ml ไม่มีเข็ม','must','ไว้ตวงแอลกอฮอล์'],['e_scale','ตาชั่งดิจิทัล 0.01 g','1 เครื่อง','ตาชั่งดิจิตอล 0.01g','rec','ชั่ง ambroxan และทำสูตรซ้ำได้แม่นกว่านับหยด'],['e_blot','กระดาษเทสกลิ่น','100 แผ่น','กระดาษเทสน้ำหอม','must',''],['e_filter','กระดาษกรองกาแฟ','1 แพ็ก','กระดาษกรองกาแฟ','rec','กรองตอนแช่เย็น น้ำหอมจะใส ไม่ขุ่น'],['e_fun','กรวยเล็ก แก้วหรือสแตนเลส','2 อัน','กรวยเล็ก ขวดน้ำหอม','must',''],['e_glove','ถุงมือไนไตรล์','1 กล่อง','ถุงมือไนไตรล์','rec',''],['e_label','สติกเกอร์ฉลาก + ปากกากันน้ำ','1 ชุด','สติกเกอร์ฉลากเปล่า','must','เขียนชื่อสูตรกับวันที่ทำ']]]
+ [L_('แอลกอฮอล์'),[['alc',L_('เอทานอล 95% food grade'),'1 '+L_('ลิตร'),'ethyl alcohol 95% food grade','must',L_('เช่น Chemrich ฉลากต้องมี food grade และ fragrance free ห้ามแบบ denatured หรือที่ผสมมัสก์มาแล้ว')]]],
+ ['Top',[['s_berg','Bergamot FCF','10 ml','bergamot FCF essential oil','must',L_('ต้องเป็นแบบ FCF จะไม่ทำให้ผิวไวต่อแดด')],['s_mand','Mandarin','10 ml','mandarin essential oil','must',''],['s_petit','Petitgrain','10 ml','petitgrain essential oil','must',''],['s_card','Cardamom','5–10 ml','cardamom essential oil','rec',L_('กลิ่นแรง ใช้แค่ 1 หยดต่อสูตร')]]],
+ ['Middle',[['s_ner','Neroli / Orange blossom','5–10 ml','neroli oil','must',L_('แพงสุดในลิสต์ ถ้างบจำกัดใช้แบบ fragrance oil ไปก่อน')],['s_hed','Hedione','10 g','hedione','must',L_('กลิ่นมะลิโปร่ง ช่วยให้สูตรนุ่ม')],['s_tea','Green tea','10 ml','green tea fragrance oil','must',L_('ใช้ในสูตร Mountain Tea')]]],
+ ['Base',[['s_amb','Ambroxan','5 g','ambroxan','must',L_('เป็นผลึก ต้องละลายในแอลกอฮอล์ให้เป็น 10% ก่อนใช้')],['s_iso','Iso E Super','30 g','iso e super','must',''],['s_musk','White musk','10–30 g','habanolide','must',L_('ถ้าหา habanolide ไม่เจอ ให้ค้น galaxolide หรือ white musk fragrance oil')],['s_benz','Benzoin','10 ml','benzoin resinoid','rec',L_('ใช้ในสูตร White Sun')],['s_vet','Vetiver','5–10 ml','vetiver essential oil','rec',L_('ใช้ในสูตร Mountain Tea')],['s_pat','Patchouli','5–10 ml','patchouli essential oil','rec',L_('ใช้ในสูตร Blossom Woods')]]],
+ [L_('อุปกรณ์'),[['e_spray',L_('ขวดสเปรย์แก้วสีชา 10 ml'),'8 '+L_('ใบ'),L_('ขวดสเปรย์แก้ว 10ml สีชา'),'must',L_('เลือกร้านที่รีวิวว่าละอองละเอียด')],['e_drop',L_('ขวดหยดแก้ว 5 ml'),'8 '+L_('ใบ'),L_('ขวดหยดแก้ว 5ml'),'must',L_('ใส่ ambroxan 10% และแบ่งหัวน้ำหอม')],['e_beak',L_('บีกเกอร์แก้ว 25 ml'),'3 '+L_('ใบ'),L_('บีกเกอร์แก้ว 25ml'),'must',''],['e_pip',L_('หลอดหยดแก้ว'),'15 '+L_('อัน'),L_('หลอดหยดแก้ว'),'must','1 '+L_('หลอดต่อ 1 กลิ่น กลิ่นจะไม่ปนกัน')],['e_syr',L_('ไซริงค์ 10 ml ไม่มีเข็ม'),'2 '+L_('อัน'),L_('ไซริงค์ 10ml ไม่มีเข็ม'),'must',L_('ไว้ตวงแอลกอฮอล์')],['e_scale',L_('ตาชั่งดิจิทัล 0.01 g'),'1 '+L_('เครื่อง'),L_('ตาชั่งดิจิตอล 0.01g'),'rec',L_('ชั่ง ambroxan และทำสูตรซ้ำได้แม่นกว่านับหยด')],['e_blot',L_('กระดาษเทสกลิ่น'),'100 '+L_('แผ่น'),L_('กระดาษเทสน้ำหอม'),'must',''],['e_filter',L_('กระดาษกรองกาแฟ'),'1 '+L_('แพ็ก'),L_('กระดาษกรองกาแฟ'),'rec',L_('กรองตอนแช่เย็น น้ำหอมจะใส ไม่ขุ่น')],['e_fun',L_('กรวยเล็ก แก้วหรือสแตนเลส'),'2 '+L_('อัน'),L_('กรวยเล็ก ขวดน้ำหอม'),'must',''],['e_glove',L_('ถุงมือไนไตรล์'),'1 '+L_('กล่อง'),L_('ถุงมือไนไตรล์'),'rec',''],['e_label',L_('สติกเกอร์ฉลาก + ปากกากันน้ำ'),'1 '+L_('ชุด'),L_('สติกเกอร์ฉลากเปล่า'),'must',L_('เขียนชื่อสูตรกับวันที่ทำ')]]]
 ];
 function renderShop(){
   if(!S.shop)S.shop={};
   let all=0,done=0;
   $('shop').innerHTML=SHOP.map(([cat,its])=>{
     const d=its.filter(i=>S.shop[i[0]]).length;all+=its.length;done+=d;
-    return `<div class="card"><h3>${esc(cat)}<span class="n">${d}/${its.length}</span></h3>`+its.map(([id,n,q,kw,pr,note])=>`<label class="it${S.shop[id]?' done':''}"><input type="checkbox" data-shop="${id}" ${S.shop[id]?'checked':''} aria-label="${esc(n)}"><div><b>${esc(n)}</b><span class="q">${esc(q)}</span><span class="pr ${pr}">${pr==='must'?'จำเป็น':'แนะนำ'}</span><br><a href="https://shopee.co.th/search?keyword=${encodeURIComponent(kw)}" target="_blank" rel="noopener">ค้นในช้อปปี้: ${esc(kw)} ↗</a>${note?`<small>${esc(note)}</small>`:''}</div></label>`).join('')+'</div>';
+    return `<div class="card"><h3>${esc(cat)}<span class="n">${d}/${its.length}</span></h3>`+its.map(([id,n,q,kw,pr,note])=>`<label class="it${S.shop[id]?' done':''}"><input type="checkbox" data-shop="${id}" ${S.shop[id]?'checked':''} aria-label="${esc(n)}"><div><b>${esc(n)}</b><span class="q">${esc(q)}</span><span class="pr ${pr}">${pr==='must'?L_('จำเป็น'):L_('แนะนำ')}</span><br><a href="https://shopee.co.th/search?keyword=${encodeURIComponent(kw)}" target="_blank" rel="noopener">${L_('ค้นในช้อปปี้: ')}${esc(kw)} ↗</a>${note?`<small>${esc(note)}</small>`:''}</div></label>`).join('')+'</div>';
   }).join('');
-  $('progBar').style.width=(all?done/all*100:0)+'%';$('progTxt').textContent=`ซื้อแล้ว ${done}/${all}`;
+  $('progBar').style.width=(all?done/all*100:0)+'%';$('progTxt').textContent=`${L_('ซื้อแล้ว ')}${done}/${all}`;
 }
 $('shop').addEventListener('change',e=>{const id=e.target.dataset.shop;if(!id)return;S.shop[id]=e.target.checked;renderShop();save()});
-function renderHead(){const f=F();$('fname').value=f.name||'';$('fref').value=f.ref||'';$('fdesc').value=f.desc||'';$('alc').value=f.alc;$('notes').value=f.notes||'';$('ftone').value=f.tone||'';$('undoBtn').disabled=!hist.length}
+function renderHead(){const f=F();$('fname').value=f.name||'';$('fref').value=f.ref||'';$('fdesc').value=L_(f.desc||'');$('alc').value=f.alc;$('notes').value=f.notes||'';$('ftone').value=f.tone||'';$('undoBtn').disabled=!hist.length}
 function all(){renderShop();renderTabs();renderHead();renderRows();renderAddSel();renderStats();renderScale();renderToday();renderBatches();renderCal();renderPrice();renderStock();renderDash();renderLib();renderSub();save()}
 function live(){renderRows();renderStats();renderScale();renderPrice();save();clearTimeout(window._lt);window._lt=setTimeout(renderLib,300)}
 
@@ -692,13 +712,13 @@ $('cSave').addEventListener('click',()=>{const n=$('cName').value.trim();if(!n)r
 ['fname','fref','fdesc'].forEach(k=>{$(k).addEventListener('focus',snap);$(k).addEventListener('input',e=>{F()[{fname:'name',fref:'ref',fdesc:'desc'}[k]]=e.target.value;if(k==='fname')renderTabs();save()})});
 $('alc').addEventListener('focus',snap);
 $('alc').addEventListener('input',e=>{F().alc=Math.max(0,+e.target.value||0);renderStats();save()});
-$('newBtn').addEventListener('click',()=>{snap();const id=uid();S.forms.push({id,name:'สูตรใหม่',ref:'',desc:'',alc:7,items:[],notes:''});S.cur=id;all();location.hash='formula';setTimeout(()=>$('fname').select(),50)});
+$('newBtn').addEventListener('click',()=>{snap();const id=uid();S.forms.push({id,name:L_('สูตรใหม่'),ref:'',desc:'',alc:7,items:[],notes:''});S.cur=id;all();location.hash='formula';setTimeout(()=>$('fname').select(),50)});
 $('dupBtn').addEventListener('click',()=>{snap();const f=clone(F());f.id=uid();f.name=(f.name||'')+' 2';f.made='';S.forms.splice(S.forms.indexOf(F())+1,0,f);S.cur=f.id;all()});
 let delArm=0;
 $('delBtn').addEventListener('click',()=>{
   if(S.forms.length<2)return;
-  if(!delArm){delArm=1;$('delBtn').textContent='กดอีกครั้งเพื่อลบ';setTimeout(()=>{delArm=0;$('delBtn').textContent='ลบสูตร'},2500);return}
-  delArm=0;$('delBtn').textContent='ลบสูตร';snap();const i=S.forms.indexOf(F());S.forms.splice(i,1);S.cur=S.forms[Math.max(0,i-1)].id;all();
+  if(!delArm){delArm=1;$('delBtn').textContent=L_('กดอีกครั้งเพื่อลบ');setTimeout(()=>{delArm=0;$('delBtn').textContent=L_('ลบสูตร')},2500);return}
+  delArm=0;$('delBtn').textContent=L_('ลบสูตร');snap();const i=S.forms.indexOf(F());S.forms.splice(i,1);S.cur=S.forms[Math.max(0,i-1)].id;all();
 });
 const undo=()=>{if(!hist.length)return;S=JSON.parse(hist.pop());all()};
 $('undoBtn').addEventListener('click',undo);
@@ -707,80 +727,80 @@ $('sizes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('tMl').addEventListener('input',renderScale);$('tConc').addEventListener('input',renderScale);
 $('notes').addEventListener('input',e=>{F().notes=e.target.value;save()});
 const msg=t=>{$('ioMsg').textContent=t};
-$('copyBtn').addEventListener('click',async()=>{const t=JSON.stringify(S,null,1);$('io').value=t;try{await navigator.clipboard.writeText(t);msg('คัดลอกแล้ว')}catch(e){$('io').select();msg('คัดลอกอัตโนมัติไม่ได้ ข้อความอยู่ในช่องแล้ว กดคัดลอกเองได้เลย')}});
-$('importBtn').addEventListener('click',()=>{try{const d=JSON.parse($('io').value);if(!d.forms||!d.lib)throw 0;snap();S=d;if(!S.dropMl)S.dropMl=0.05;all();msg('นำเข้าแล้ว '+S.forms.length+' สูตร')}catch(e){msg('JSON ไม่ถูกต้อง')}});
+$('copyBtn').addEventListener('click',async()=>{const t=JSON.stringify(S,null,1);$('io').value=t;try{await navigator.clipboard.writeText(t);msg(L_('คัดลอกแล้ว'))}catch(e){$('io').select();msg(L_('คัดลอกอัตโนมัติไม่ได้ ข้อความอยู่ในช่องแล้ว กดคัดลอกเองได้เลย'))}});
+$('importBtn').addEventListener('click',()=>{try{const d=JSON.parse($('io').value);if(!d.forms||!d.lib)throw 0;snap();S=d;if(!S.dropMl)S.dropMl=0.05;all();msg(L_('นำเข้าแล้ว ')+S.forms.length+' '+L_('สูตร'))}catch(e){msg('JSON '+L_('ไม่ถูกต้อง'))}});
 let rArm=0;
 $('resetBtn').addEventListener('click',()=>{
-  if(!rArm){rArm=1;$('resetBtn').textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{rArm=0;$('resetBtn').textContent='คืนค่า preset'},3000);return}
-  rArm=0;$('resetBtn').textContent='คืนค่า preset';snap();
+  if(!rArm){rArm=1;$('resetBtn').textContent=L_('กดอีกครั้งเพื่อยืนยัน');setTimeout(()=>{rArm=0;$('resetBtn').textContent=L_('คืนค่า preset')},3000);return}
+  rArm=0;$('resetBtn').textContent=L_('คืนค่า preset');snap();
   LIB0.forEach(m=>{if(!S.lib.find(x=>x.id===m.id))S.lib.push(clone(m))});
   PRE.forEach(p=>{const i=S.forms.findIndex(f=>f.id===p.id);if(i<0)S.forms.push({...clone(p),notes:''});else S.forms[i]={...S.forms[i],...clone(p)}});
-  all();msg('คืนค่า preset แล้ว กด ↶ ย้อน ได้ถ้าเปลี่ยนใจ');
+  all();msg(L_('คืนค่า preset แล้ว กด ↶ ย้อน ได้ถ้าเปลี่ยนใจ'));
 });
 const TIPS=[
- ['ก่อนผสม','ดมวัตถุดิบทีละตัวก่อน','หยดแต่ละตัวลงกระดาษเทสแยกกัน เขียนชื่อกำกับไว้ แล้วดมทีละแผ่น จะรู้ว่าแต่ละตัวกลิ่นแบบไหน ก่อนเอามารวมกัน'],
- ['ก่อนผสม','เริ่มจากขวด 10 ml','ขวดเล็กเปลืองน้อย ถ้าไม่ชอบก็ไม่เสียดาย ได้สูตรที่ใช่แล้วค่อยขยายเป็น 30 หรือ 50 ml'],
- ['ระหว่างผสม','หยดจาก Base ขึ้นไป Top','ใส่ตัวหนักก่อน ตัวที่ระเหยเร็วใส่ทีหลัง และใช้หลอดหยดแยกตัวละหลอด กลิ่นจะไม่ปนกัน'],
- ['ระหว่างผสม','1 หยดก็เปลี่ยนกลิ่นได้','ในขวด 10 ml หยดเดียวคือราว 0.5% ของทั้งขวด ตัวแรงอย่าง cardamom หรือ patchouli หยดเดียวก็ได้กลิ่นชัด'],
- ['ระหว่างผสม','จดทุกอย่าง','ใช้โหมดผสมในแอปติ๊กไปทีละรายการ ถ้าเผลอใส่เกินให้จดลงโน้ตทันที จะได้รู้ว่าขวดนี้ต่างจากสูตรตรงไหน'],
- ['ช่วงบ่ม','อย่าตัดสินวันแรก','สัปดาห์แรกกลิ่นแอลกอฮอล์จะแรงและกลิ่นยังแข็ง ทุกสูตรดูไม่ดีในวันแรก ให้รอดมวันที่ 7 และ 14 ก่อน'],
- ['ช่วงบ่ม','เก็บที่มืดและเย็น','ไว้ในตู้หรือลิ้นชัก ห่างแดดและความร้อน ห้ามทิ้งไว้ในรถ ความร้อนทำให้กลิ่นเพี้ยนเร็ว'],
- ['ตอนดม','จมูกล้าเร็วกว่าที่คิด','ดมติดกันเกิน 3–4 ครั้งจะเริ่มแยกกลิ่นไม่ออก ให้พัก 5 นาที หรือดมผิวแขนตัวเองเพื่อรีเซ็ตจมูก'],
- ['ตอนดม','ดม 3 ช่วงเวลา','ฉีดแล้วดมตอน 1 นาที (Top) 30 นาที (Middle) และ 3 ชั่วโมง (Base) ตัดสินจากช่วง 30 นาทีขึ้นไป ไม่ใช่วินาทีแรก'],
- ['ตอนปรับสูตร','แก้ทีละอย่าง','กด "ทำสำเนา" แล้วเปลี่ยนแค่วัตถุดิบเดียว 1–2 หยดต่อรอบ จะรู้ชัดว่าอะไรทำให้กลิ่นเปลี่ยน'],
- ['ความปลอดภัย','ทดสอบแพ้ก่อนใช้','ทาด้านในข้อศอกนิดเดียว รอ 24 ชั่วโมง ถ้าแดง คัน หรือแสบ ห้ามใช้ต่อ'],
- ['ความปลอดภัย','แอลกอฮอล์ติดไฟ','ผสมในที่อากาศถ่ายเท ห่างเตาแก๊ส เทียน และบุหรี่ ปิดฝาขวดทุกครั้งที่ไม่ได้ใช้'],
- ['ตอนใช้จริง','ฉีดแล้วอย่าถู','ฉีดที่ข้อมือ ต้นคอ หรือเสื้อผ้า แล้วปล่อยให้แห้งเอง การถูทำให้ Top ระเหยเร็วขึ้น'],
- ['ตอนใช้จริง','จดชั่วโมงที่กลิ่นอยู่','หลังบ่มครบ ใส่จริง 1 วัน แล้วจดว่ากลิ่นอยู่กี่ชั่วโมง ใช้เทียบว่าสูตรไหนติดทนสุดในอากาศร้อน']
+ [L_('ก่อนผสม'),L_('ดมวัตถุดิบทีละตัวก่อน'),L_('หยดแต่ละตัวลงกระดาษเทสแยกกัน เขียนชื่อกำกับไว้ แล้วดมทีละแผ่น จะรู้ว่าแต่ละตัวกลิ่นแบบไหน ก่อนเอามารวมกัน')],
+ [L_('ก่อนผสม'),L_('เริ่มจากขวด 10 ml'),L_('ขวดเล็กเปลืองน้อย ถ้าไม่ชอบก็ไม่เสียดาย ได้สูตรที่ใช่แล้วค่อยขยายเป็น 30 หรือ 50 ml')],
+ [L_('ระหว่างผสม'),L_('หยดจาก Base ขึ้นไป Top'),L_('ใส่ตัวหนักก่อน ตัวที่ระเหยเร็วใส่ทีหลัง และใช้หลอดหยดแยกตัวละหลอด กลิ่นจะไม่ปนกัน')],
+ [L_('ระหว่างผสม'),'1 '+L_('หยดก็เปลี่ยนกลิ่นได้'),L_('ในขวด 10 ml หยดเดียวคือราว 0.5% ของทั้งขวด ตัวแรงอย่าง cardamom หรือ patchouli หยดเดียวก็ได้กลิ่นชัด')],
+ [L_('ระหว่างผสม'),L_('จดทุกอย่าง'),L_('ใช้โหมดผสมในแอปติ๊กไปทีละรายการ ถ้าเผลอใส่เกินให้จดลงโน้ตทันที จะได้รู้ว่าขวดนี้ต่างจากสูตรตรงไหน')],
+ [L_('ช่วงบ่ม'),L_('อย่าตัดสินวันแรก'),L_('สัปดาห์แรกกลิ่นแอลกอฮอล์จะแรงและกลิ่นยังแข็ง ทุกสูตรดูไม่ดีในวันแรก ให้รอดมวันที่ 7 และ 14 ก่อน')],
+ [L_('ช่วงบ่ม'),L_('เก็บที่มืดและเย็น'),L_('ไว้ในตู้หรือลิ้นชัก ห่างแดดและความร้อน ห้ามทิ้งไว้ในรถ ความร้อนทำให้กลิ่นเพี้ยนเร็ว')],
+ [L_('ตอนดม'),L_('จมูกล้าเร็วกว่าที่คิด'),L_('ดมติดกันเกิน 3–4 ครั้งจะเริ่มแยกกลิ่นไม่ออก ให้พัก 5 นาที หรือดมผิวแขนตัวเองเพื่อรีเซ็ตจมูก')],
+ [L_('ตอนดม'),L_('ดม 3 ช่วงเวลา'),L_('ฉีดแล้วดมตอน 1 นาที (Top) 30 นาที (Middle) และ 3 ชั่วโมง (Base) ตัดสินจากช่วง 30 นาทีขึ้นไป ไม่ใช่วินาทีแรก')],
+ [L_('ตอนปรับสูตร'),L_('แก้ทีละอย่าง'),L_('กด ')+'"'+L_('ทำสำเนา')+'" '+L_('แล้วเปลี่ยนแค่วัตถุดิบเดียว 1–2 หยดต่อรอบ จะรู้ชัดว่าอะไรทำให้กลิ่นเปลี่ยน')],
+ [L_('ความปลอดภัย'),L_('ทดสอบแพ้ก่อนใช้'),L_('ทาด้านในข้อศอกนิดเดียว รอ 24 ชั่วโมง ถ้าแดง คัน หรือแสบ ห้ามใช้ต่อ')],
+ [L_('ความปลอดภัย'),L_('แอลกอฮอล์ติดไฟ'),L_('ผสมในที่อากาศถ่ายเท ห่างเตาแก๊ส เทียน และบุหรี่ ปิดฝาขวดทุกครั้งที่ไม่ได้ใช้')],
+ [L_('ตอนใช้จริง'),L_('ฉีดแล้วอย่าถู'),L_('ฉีดที่ข้อมือ ต้นคอ หรือเสื้อผ้า แล้วปล่อยให้แห้งเอง การถูทำให้ Top ระเหยเร็วขึ้น')],
+ [L_('ตอนใช้จริง'),L_('จดชั่วโมงที่กลิ่นอยู่'),L_('หลังบ่มครบ ใส่จริง 1 วัน แล้วจดว่ากลิ่นอยู่กี่ชั่วโมง ใช้เทียบว่าสูตรไหนติดทนสุดในอากาศร้อน')]
 ];
 const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addD=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ds(d)};
 const diff=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
-const thS=s=>pd(s).toLocaleDateString('th-TH',{day:'numeric',month:'short'});
-const thL=s=>pd(s).toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
-const rel=s=>{const d=diff(today(),s);return d===0?'วันนี้':d===1?'พรุ่งนี้':d===-1?'เมื่อวาน':d>0?`อีก ${d} วัน`:`เลยมา ${-d} วัน`};
+const thS=s=>pd(s).toLocaleDateString(LOC,{day:'numeric',month:'short'});
+const thL=s=>pd(s).toLocaleDateString(LOC,{weekday:'long',day:'numeric',month:'long'});
+const rel=s=>{const d=diff(today(),s);return d===0?L_('วันนี้'):d===1?L_('พรุ่งนี้'):d===-1?L_('เมื่อวาน'):d>0?`${L_('อีก ')}${d} ${L_('วัน')}`:`${L_('เลยมา ')}${-d} ${L_('วัน')}`};
 const EVC={mix:'#1c1f24',sniff:'var(--mint)',chill:'var(--slate)',ready:'#e9b949',eval:'#d98bb0'};
 function plan(b){
-  const D=b.weeks*7,a=[['mix',0,'ผสม','mix']];
-  [[2,'s2','ดมเช็กครั้งแรก'],[7,'s7','ดมเช็กสัปดาห์ที่ 1'],[14,'s14','ดมเช็กสัปดาห์ที่ 2'],[28,'s28','ดมเช็กสัปดาห์ที่ 4']].forEach(([d,k,t])=>{if(d<D-2)a.push([k,d,t,'sniff'])});
-  a.push(['chill',Math.max(1,D-2),'แช่ตู้เย็น 24–48 ชม.','chill'],['ready',D,'กรองด้วยกระดาษกรองกาแฟ แล้วพร้อมใช้','ready'],['eval',D+7,'ใส่จริง แล้วจดว่าติดทนกี่ชั่วโมง','eval']);
+  const D=b.weeks*7,a=[['mix',0,L_('ผสม'),'mix']];
+  [[2,'s2',L_('ดมเช็กครั้งแรก')],[7,'s7',L_('ดมเช็กสัปดาห์ที่ 1')],[14,'s14',L_('ดมเช็กสัปดาห์ที่ 2')],[28,'s28',L_('ดมเช็กสัปดาห์ที่ 4')]].forEach(([d,k,t])=>{if(d<D-2)a.push([k,d,t,'sniff'])});
+  a.push(['chill',Math.max(1,D-2),L_('แช่ตู้เย็น 24–48 ชม.'),'chill'],['ready',D,L_('กรองด้วยกระดาษกรองกาแฟ แล้วพร้อมใช้'),'ready'],['eval',D+7,L_('ใส่จริง แล้วจดว่าติดทนกี่ชั่วโมง'),'eval']);
   return a.map(([k,d,t,ty])=>({k,d,t,ty,b,date:addD(b.made,d),id:b.id+':'+k,done:k==='mix'||!!(b.done&&b.done[k])}));
 }
 const events=()=>S.batches.flatMap(plan);
 const findEv=id=>events().find(e=>e.id===id);
 function phase(b){
   const day=diff(b.made,today()),D=b.weeks*7;
-  if(day<0)return 'ยังไม่ถึงวันผสม';
-  if(day<3)return 'ส่วนผสมกำลังเข้ากัน กลิ่นยังแข็งและมีแอลกอฮอล์ชัด ยังไม่ต้องตัดสิน';
-  if(day<14&&day<D-2)return 'กลิ่นแอลกอฮอล์ค่อยๆ ลดลง เขย่าเบาๆ สัปดาห์ละครั้ง';
-  if(day<D-2)return 'กลิ่นเริ่มกลมและนิ่ง ถ้าอยากปรับอะไร ให้จดไว้ทำขวดหน้า';
-  if(day<D)return 'ช่วงแช่เย็น ช่วยให้ตะกอนจับตัว แล้วกรองให้ใส';
-  if(day<D+7)return 'พร้อมใช้ ลองใส่จริงแล้วจดว่ากลิ่นอยู่กี่ชั่วโมง';
-  return 'บ่มครบสมบูรณ์ ถ้าเก็บดี กลิ่นจะนิ่งขึ้นอีกเรื่อยๆ';
+  if(day<0)return L_('ยังไม่ถึงวันผสม');
+  if(day<3)return L_('ส่วนผสมกำลังเข้ากัน กลิ่นยังแข็งและมีแอลกอฮอล์ชัด ยังไม่ต้องตัดสิน');
+  if(day<14&&day<D-2)return L_('กลิ่นแอลกอฮอล์ค่อยๆ ลดลง เขย่าเบาๆ สัปดาห์ละครั้ง');
+  if(day<D-2)return L_('กลิ่นเริ่มกลมและนิ่ง ถ้าอยากปรับอะไร ให้จดไว้ทำขวดหน้า');
+  if(day<D)return L_('ช่วงแช่เย็น ช่วยให้ตะกอนจับตัว แล้วกรองให้ใส');
+  if(day<D+7)return L_('พร้อมใช้ ลองใส่จริงแล้วจดว่ากลิ่นอยู่กี่ชั่วโมง');
+  return L_('บ่มครบสมบูรณ์ ถ้าเก็บดี กลิ่นจะนิ่งขึ้นอีกเรื่อยๆ');
 }
 const openJ=new Set(),openR=new Set(),jStar={};let delB=null;
 function renderBatches(){
   const bs=[...S.batches].sort((a,b)=>addD(a.made,a.weeks*7)<addD(b.made,b.weeks*7)?-1:1);
-  if(!bs.length){$('batches').innerHTML='<div class="card empty">ยังไม่มีขวดที่บ่มอยู่ กด "ผสมสูตรนี้" ที่สูตรด้านบนเพื่อเริ่มขวดแรก</div>';return}
+  if(!bs.length){$('batches').innerHTML='<div class="card empty">'+L_('ยังไม่มีขวดที่บ่มอยู่ กด ')+'"'+L_('ผสมสูตรนี้')+'" '+L_('ที่สูตรด้านบนเพื่อเริ่มขวดแรก')+'</div>';return}
   $('batches').innerHTML=bs.map(b=>{
     const D=b.weeks*7,day=diff(b.made,today()),pct=Math.min(1,Math.max(0,day/D)),C=263.9,ev=plan(b),nx=ev.find(e=>!e.done);
     const tl=ev.filter(e=>e.k!=='eval').map((e,i,a)=>(i?`<i class="${e.date<=today()?'f':''}"></i>`:'')+`<span class="${e.date<=today()?'f':''}" title="${esc(e.t)} ${thS(e.date)}"></span>`).join('');
     return `<div class="card bt">
-      <div class="hd"><div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="none" stroke="var(--bg)" stroke-width="6"/><circle cx="48" cy="48" r="42" fill="none" stroke="var(--mint)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><div>${day>=D?'<b>พร้อม</b><span>ใช้ได้แล้ว</span>':day<0?`<b class="n">${-day}</b><span>วันก่อนเริ่ม</span>`:`<b class="n">${day}</b><span>จาก ${D} วัน</span>`}</div></div>
-      <div><h3>${esc(b.name)}</h3><div class="meta n">${b.ml} ml · ${b.conc}% · ผสม ${thS(b.made)} · พร้อม ${thS(addD(b.made,D))}${b.cost?` · ต้นทุน ${baht(b.cost)}${b.price?' · ขาย ฿'+fmt(b.price,0):''}`:''}</div></div></div>
-      <div class="phase">${esc(phase(b))}${nx?`<br><b>ถัดไป:</b> ${esc(nx.t)} · ${rel(nx.date)}`:''}</div>
-      <div><div class="tl">${tl}</div><div class="tll"><span>ผสม</span><span>พร้อมใช้</span></div></div>
-      <div class="bacts"><button data-b="j" data-id="${b.id}">บันทึกการดม${b.log&&b.log.length?` (${b.log.length})`:''}</button><button data-b="r" data-id="${b.id}">สูตรขวดนี้</button><button data-b="del" data-id="${b.id}">${delB===b.id?'กดอีกครั้งเพื่อลบ':'ลบ'}</button></div>
-      ${openR.has(b.id)?`<div class="recp">${b.recipe.map(([n,l,d])=>`<span><i class="ev" style="background:${L[l].c}"></i>${esc(n)} · <span class="n">${d}</span> หยด</span>`).join('')}<span>แอลกอฮอล์ <span class="n">${b.alcMl}</span> ml</span></div>`:''}
-      ${openJ.has(b.id)?`<div class="jr"><form data-id="${b.id}"><div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" data-id="${b.id}" class="${(jStar[b.id]||0)>=n?'on':''}" aria-label="${n} ดาว">★</button>`).join('')}</div><textarea name="t" placeholder="ดมแล้วเป็นยังไง เช่น ส้มหายเร็ว musk ชัดขึ้น"></textarea><input name="h" type="number" inputmode="decimal" min="0" placeholder="ติดทนกี่ชั่วโมง (ถ้าใส่จริงแล้ว)"><button class="pri" style="background:var(--dark);color:#fff;border:0;min-height:36px">บันทึก</button></form>${(b.log||[]).slice().reverse().map(e=>`<div class="je"><small class="n">วันที่ ${diff(b.made,e.d)} · ${thS(e.d)} · ${'★'.repeat(e.r||0)}${e.h?` · ติดทน ${e.h} ชม.`:''}</small>${esc(e.t)}</div>`).join('')}</div>`:''}
+      <div class="hd"><div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="none" stroke="var(--bg)" stroke-width="6"/><circle cx="48" cy="48" r="42" fill="none" stroke="var(--mint)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><div>${day>=D?'<b>'+L_('พร้อม')+'</b><span>'+L_('ใช้ได้แล้ว')+'</span>':day<0?`<b class="n">${-day}</b><span>${L_('วันก่อนเริ่ม')}</span>`:`<b class="n">${day}</b><span>${L_('จาก ')}${D} ${L_('วัน')}</span>`}</div></div>
+      <div><h3>${esc(b.name)}</h3><div class="meta n">${b.ml} ml · ${b.conc}% · ${L_('ผสม ')}${thS(b.made)} · ${L_('พร้อม ')}${thS(addD(b.made,D))}${b.cost?` · ${L_('ต้นทุน ')}${baht(b.cost)}${b.price?' · '+L_('ขาย ฿')+fmt(b.price,0):''}`:''}</div></div></div>
+      <div class="phase">${esc(phase(b))}${nx?`<br><b>${L_('ถัดไป:')}</b> ${esc(nx.t)} · ${rel(nx.date)}`:''}</div>
+      <div><div class="tl">${tl}</div><div class="tll"><span>${L_('ผสม')}</span><span>${L_('พร้อมใช้')}</span></div></div>
+      <div class="bacts"><button data-b="j" data-id="${b.id}">${L_('บันทึกการดม')}${b.log&&b.log.length?` (${b.log.length})`:''}</button><button data-b="r" data-id="${b.id}">${L_('สูตรขวดนี้')}</button><button data-b="del" data-id="${b.id}">${delB===b.id?L_('กดอีกครั้งเพื่อลบ'):L_('ลบ')}</button></div>
+      ${openR.has(b.id)?`<div class="recp">${b.recipe.map(([n,l,d])=>`<span><i class="ev" style="background:${L[l].c}"></i>${esc(n)} · <span class="n">${d}</span> ${L_('หยด')}</span>`).join('')}<span>${L_('แอลกอฮอล์ ')}<span class="n">${b.alcMl}</span> ml</span></div>`:''}
+      ${openJ.has(b.id)?`<div class="jr"><form data-id="${b.id}"><div class="stars">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" data-id="${b.id}" class="${(jStar[b.id]||0)>=n?'on':''}" aria-label="${n} ${L_('ดาว')}">★</button>`).join('')}</div><textarea name="t" placeholder="${L_('ดมแล้วเป็นยังไง เช่น ส้มหายเร็ว musk ชัดขึ้น')}"></textarea><input name="h" type="number" inputmode="decimal" min="0" placeholder="${L_('ติดทนกี่ชั่วโมง (ถ้าใส่จริงแล้ว)')}"><button class="pri" style="background:var(--dark);color:#fff;border:0;min-height:36px">${L_('บันทึก')}</button></form>${(b.log||[]).slice().reverse().map(e=>`<div class="je"><small class="n">${L_('วันที่ ')}${diff(b.made,e.d)} · ${thS(e.d)} · ${'★'.repeat(e.r||0)}${e.h?` · ${L_('ติดทน ')}${e.h} ${L_('ชม.')}`:''}</small>${esc(e.t)}</div>`).join('')}</div>`:''}
     </div>`}).join('');
 }
-function taskRow(e,showB=true){const d=diff(today(),e.date);return `<div class="task"><button class="chk${e.done?' on':''}" data-ev="${e.id}" aria-label="ทำแล้ว">${e.done?'✓':''}</button><div><i class="ev" style="background:${EVC[e.ty]}"></i>${esc(e.t)}${showB?`<small>${esc(e.b.name)} · <span class="${d<0&&!e.done?'late':''}">${rel(e.date)}</span></small>`:`<small>${esc(e.b.name)}</small>`}</div><span></span></div>`}
+function taskRow(e,showB=true){const d=diff(today(),e.date);return `<div class="task"><button class="chk${e.done?' on':''}" data-ev="${e.id}" aria-label="${L_('ทำแล้ว')}">${e.done?'✓':''}</button><div><i class="ev" style="background:${EVC[e.ty]}"></i>${esc(e.t)}${showB?`<small>${esc(e.b.name)} · <span class="${d<0&&!e.done?'late':''}">${rel(e.date)}</span></small>`:`<small>${esc(e.b.name)}</small>`}</div><span></span></div>`}
 function renderToday(){
   const ev=events().filter(e=>!e.done&&e.date<=today()).sort((a,b)=>a.date<b.date?-1:1);
   const nx=events().filter(e=>!e.done&&e.date>today()).sort((a,b)=>a.date<b.date?-1:1)[0];
-  $('todayList').innerHTML=`<h3>วันนี้ต้องทำ<span>${thL(today())}</span></h3>`+(ev.length?ev.map(e=>taskRow(e)).join(''):`<p class="muted">${S.batches.length?'วันนี้ไม่มีงาน':'ยังไม่มีขวดที่บ่มอยู่ เลือกสูตรแล้วกด "ผสมสูตรนี้" เพื่อเริ่ม'}</p>`)+(nx?`<p class="muted" style="margin-top:10px">ถัดไป: ${esc(nx.t)} · ${esc(nx.b.name)} · ${rel(nx.date)}</p>`:'')+(lowList().length?`<p class="muted" style="margin-top:6px;color:var(--warn)">ใกล้หมด: ${esc(lowList().map(iName).join(', '))}</p>`:'');
+  $('todayList').innerHTML=`<h3>${L_('วันนี้ต้องทำ')}<span>${thL(today())}</span></h3>`+(ev.length?ev.map(e=>taskRow(e)).join(''):`<p class="muted">${S.batches.length?L_('วันนี้ไม่มีงาน'):L_('ยังไม่มีขวดที่บ่มอยู่ เลือกสูตรแล้วกด ')+'"'+L_('ผสมสูตรนี้')+'" '+L_('เพื่อเริ่ม')}</p>`)+(nx?`<p class="muted" style="margin-top:10px">${L_('ถัดไป: ')}${esc(nx.t)} · ${esc(nx.b.name)} · ${rel(nx.date)}</p>`:'')+(lowList().length?`<p class="muted" style="margin-top:6px;color:var(--warn)">${L_('ใกล้หมด: ')}${esc(lowList().map(iName).join(', '))}</p>`:'');
   const i=Math.floor(pd(today())/864e5)%TIPS.length,t=TIPS[i];
   $('tipDay').innerHTML=`<b>${esc(t[1])}</b><p>${esc(t[2])}</p>`;
 }
@@ -788,14 +808,14 @@ let calY,calM,sel=today();{const d=new Date();calY=d.getFullYear();calM=d.getMon
 function renderCal(){
   const first=new Date(calY,calM,1),start=new Date(calY,calM,1-first.getDay()),evs=events(),by={};
   evs.forEach(e=>{(by[e.date]=by[e.date]||[]).push(e)});
-  $('calTitle').textContent=first.toLocaleDateString('th-TH',{month:'long',year:'numeric'});
-  let h=['อา','จ','อ','พ','พฤ','ศ','ส'].map(w=>`<div class="wd">${w}</div>`).join('');
+  $('calTitle').textContent=first.toLocaleDateString(LOC,{month:'long',year:'numeric'});
+  let h=[L_('อา'),L_('จ'),L_('อ'),L_('พ'),L_('พฤ'),L_('ศ'),L_('ส')].map(w=>`<div class="wd">${w}</div>`).join('');
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=ds(d),e=by[s]||[],tys=[...new Set(e.map(x=>x.ty))].slice(0,4);
-    h+=`<button class="dc${d.getMonth()!==calM?' o':''}${s===today()?' t':''}${s===sel?' s':''}" data-d="${s}" aria-label="${thL(s)}${e.length?' มี '+e.length+' นัด':''}"><span class="n">${d.getDate()}</span><span class="ds">${tys.map(t=>`<i style="background:${EVC[t]}"></i>`).join('')}</span></button>`}
+    h+=`<button class="dc${d.getMonth()!==calM?' o':''}${s===today()?' t':''}${s===sel?' s':''}" data-d="${s}" aria-label="${thL(s)}${e.length?' '+L_('มี ')+e.length+' '+L_('นัด'):''}"><span class="n">${d.getDate()}</span><span class="ds">${tys.map(t=>`<i style="background:${EVC[t]}"></i>`).join('')}</span></button>`}
   $('calGrid').innerHTML=h;
   const se=(by[sel]||[]);
   $('agDate').textContent=thL(sel);
-  $('agList').innerHTML=se.length?se.map(e=>taskRow(e,false)).join(''):`<h3>ไม่มีนัด<br><em>วันนี้พักได้</em></h3>`;
+  $('agList').innerHTML=se.length?se.map(e=>taskRow(e,false)).join(''):`<h3>${L_('ไม่มีนัด')}<br><em>${L_('วันนี้พักได้')}</em></h3>`;
   const up=evs.filter(e=>!e.done&&e.date>=today()&&e.k!=='mix'),st=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',tx=s=>String(s).replace(/([,;\\])/g,'\\$1');
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//scent.sunn//TH','CALSCALE:GREGORIAN','METHOD:PUBLISH',...up.flatMap(e=>['BEGIN:VEVENT',`UID:${e.id}@scent.sunn`,`DTSTAMP:${st}`,`DTSTART;VALUE=DATE:${e.date.replace(/-/g,'')}`,`DTEND;VALUE=DATE:${addD(e.date,1).replace(/-/g,'')}`,`SUMMARY:${tx(e.t+' · '+e.b.name)}`,'DESCRIPTION:scent.sunn','BEGIN:VALARM','ACTION:DISPLAY',`DESCRIPTION:${tx(e.t+' · '+e.b.name)}`,'TRIGGER:PT9H','END:VALARM','END:VEVENT']),'END:VCALENDAR'].join('\r\n');
   const a=$('icsLink');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);a.style.opacity=up.length?1:.4;a.style.pointerEvents=up.length?'':'none';
@@ -822,21 +842,21 @@ $('calNext').addEventListener('click',()=>{calM++;if(calM>11){calM=0;calY++}rend
 $('calGrid').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;sel=b.dataset.d;const d=pd(sel);if(d.getMonth()!==calM){calM=d.getMonth();calY=d.getFullYear()}renderCal()});
 let mx=null,lastFocus=null;
 function mxRows(){
-  const f=F(),c=calc(f),oil=mx.ml*mx.conc/100,k=c.tot?oil/S.dropMl/c.tot:0,rows=[['prep','เตรียม: ใส่ถุงมือ วางหลอดหยดแยกตัวละหลอด','',null]];
-  ['base','mid','top'].forEach(l=>f.items.filter(([id])=>mat(id).l===l).forEach(([id,d])=>{const n=Math.round(d*k);if(n)rows.push(['m_'+id,mat(id).n,n+' หยด',l,n])}));
-  rows.push(['alc','เติมแอลกอฮอล์',fmt(mx.ml-oil,1)+' ml',null],['shake','ปิดฝา เขย่าเบาๆ 30 วินาที','',null],['label','แปะฉลาก ชื่อสูตรและวันที่','',null]);
+  const f=F(),c=calc(f),oil=mx.ml*mx.conc/100,k=c.tot?oil/S.dropMl/c.tot:0,rows=[['prep',L_('เตรียม: ใส่ถุงมือ วางหลอดหยดแยกตัวละหลอด'),'',null]];
+  ['base','mid','top'].forEach(l=>f.items.filter(([id])=>mat(id).l===l).forEach(([id,d])=>{const n=Math.round(d*k);if(n)rows.push(['m_'+id,mat(id).n,n+' '+L_('หยด'),l,n])}));
+  rows.push(['alc',L_('เติมแอลกอฮอล์'),fmt(mx.ml-oil,1)+' ml',null],['shake',L_('ปิดฝา เขย่าเบาๆ 30 วินาที'),'',null],['label',L_('แปะฉลาก ชื่อสูตรและวันที่'),'',null]);
   return rows;
 }
 function renderMx(){
   const f=F(),rows=mxRows(),done=rows.filter(r=>mx.ticks.has(r[0])).length;
-  $('mxTitle').innerHTML=`ผสม<br><em>${esc(f.name||'สูตรใหม่')}</em>`;
+  $('mxTitle').innerHTML=`${L_('ผสม')}<br><em>${esc(f.name||L_('สูตรใหม่'))}</em>`;
   $('mxSizes').innerHTML=[10,30,50].map(v=>`<button data-ml="${v}" class="${mx.ml===v?'on':''}">${v} ml</button>`).join('');
-  $('mxBar').style.width=(done/rows.length*100)+'%';$('mxCount').textContent=`ทำแล้ว ${done}/${rows.length} ขั้น`;
+  $('mxBar').style.width=(done/rows.length*100)+'%';$('mxCount').textContent=`${L_('ทำแล้ว ')}${done}/${rows.length} ${L_('ขั้น')}`;
   let h='',lastL='x';
   rows.forEach(([k,n,q,l])=>{
-    if(k==='prep')h+='<div class="step">ก่อนเริ่ม</div>';
-    if(l&&lastL==='x')h+='<div class="step">หยดตามลำดับ Base → Middle → Top</div>';
-    if(k==='alc')h+='<div class="step">ปิดท้าย</div>';
+    if(k==='prep')h+='<div class="step">'+L_('ก่อนเริ่ม')+'</div>';
+    if(l&&lastL==='x')h+='<div class="step">'+L_('หยดตามลำดับ Base → Middle → Top')+'</div>';
+    if(k==='alc')h+='<div class="step">'+L_('ปิดท้าย')+'</div>';
     if(l)lastL=l;
     h+=`<div class="mr${mx.ticks.has(k)?' done':''}" data-k="${k}" role="checkbox" aria-checked="${mx.ticks.has(k)}" tabindex="0"><span class="chk${mx.ticks.has(k)?' on':''}">${mx.ticks.has(k)?'✓':''}</span><span>${l?`<i class="ev" style="background:${L[l].c}"></i>`:''}${esc(n)}</span><b class="n">${esc(q)}</b></div>`});
   $('mxList').innerHTML=h+mxShort();
@@ -858,61 +878,61 @@ $('mxList').addEventListener('click',e=>{const r=e.target.closest('[data-k]');if
 $('mxList').addEventListener('keydown',e=>{const r=e.target.closest('[data-k]');if(r&&(e.key===' '||e.key==='Enter')){e.preventDefault();tick(r.dataset.k)}});
 $('mxStart').addEventListener('click',()=>{
   const f=F(),rows=mxRows(),oil=mx.ml*mx.conc/100;snap();
-  S.batches.push({id:uid(),fid:f.id,name:f.name||'สูตรใหม่',made:$('mxDate').value||today(),weeks:Math.min(12,Math.max(1,+$('mxWeeks').value||4)),ml:mx.ml,conc:mx.conc,recipe:rows.filter(r=>r[3]).map(r=>[r[1],r[3],r[4]]),alcMl:+fmt(mx.ml-oil,1),done:{},log:[]});
+  S.batches.push({id:uid(),fid:f.id,name:f.name||L_('สูตรใหม่'),made:$('mxDate').value||today(),weeks:Math.min(12,Math.max(1,+$('mxWeeks').value||4)),ml:mx.ml,conc:mx.conc,recipe:rows.filter(r=>r[3]).map(r=>[r[1],r[3],r[4]]),alcMl:+fmt(mx.ml-oil,1),done:{},log:[]});
   const nb=S.batches[S.batches.length-1];plan(nb).forEach(e=>{if(e.date<today())nb.done[e.k]=true});const cf=costFor(f,mx.ml,mx.conc);nb.cost=+cf.tot.toFixed(2);nb.price=cf.price;useStock();closeMx();renderStock();renderPrice();refreshB();location.hash='batches';
 });
 if(!S.batches){S.batches=[];S.forms.forEach(f=>{if(f.made){const c=calc(f);S.batches.push({id:uid(),fid:f.id,name:f.name,made:f.made,weeks:+f.weeks||4,ml:Math.round(c.oil+c.alc)||10,conc:Math.round(c.conc*100),recipe:f.items.map(([id,d])=>[mat(id).n,mat(id).l,d]),alcMl:c.alc,done:{},log:[]});const nb=S.batches[S.batches.length-1];plan(nb).forEach(e=>{if(e.date<today())nb.done[e.k]=true})}delete f.made;delete f.weeks})}
 renderTips();
-function setSt(t,c){const p=$('skSt');p.querySelector('span').textContent=t;p.querySelector('i').style.background=c||'var(--mute)';$('skOff').hidden=!syncKey;$('skIn').placeholder=syncKey?'เชื่อมแล้ว · ใส่รหัสใหม่เพื่อเปลี่ยน':'รหัสซิงก์'}
-const hhmm=()=>new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'});
+function setSt(t,c){const p=$('skSt');p.querySelector('span').textContent=t;p.querySelector('i').style.background=c||'var(--mute)';$('skOff').hidden=!syncKey;$('skIn').placeholder=syncKey?L_('เชื่อมแล้ว · ใส่รหัสใหม่เพื่อเปลี่ยน'):L_('รหัสซิงก์')}
+const hhmm=()=>new Date().toLocaleTimeString(LOC,{hour:'2-digit',minute:'2-digit'});
 async function api(method,body){
   const r=await fetch('/api/state',{method,headers:{'x-sync-key':syncKey,'content-type':'application/json'},body:body?JSON.stringify(body):undefined,cache:'no-store'});
   let j=null;try{j=await r.json()}catch(e){}
   return {s:r.status,j};
 }
-function stErr(s){setSt(s===401?'รหัสไม่ตรงกับ SYNC_KEY ใน Cloudflare':s===503?'ยังไม่ได้ผูก KV (SCENT) ใน wrangler.jsonc หรือยังไม่ได้ตั้ง SYNC_KEY':s===404?'ไม่พบ /api/state ต้องเปิดจากเว็บ Cloudflare':'ซิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง','var(--warn)')}
+function stErr(s){setSt(s===401?L_('รหัสไม่ตรงกับ SYNC_KEY ใน Cloudflare'):s===503?L_('ยังไม่ได้ผูก KV (SCENT) ใน wrangler.jsonc หรือยังไม่ได้ตั้ง SYNC_KEY'):s===404?L_('ไม่พบ /api/state ต้องเปิดจากเว็บ Cloudflare'):L_('ซิงก์ไม่สำเร็จ ลองใหม่อีกครั้ง'),'var(--warn)')}
 function adopt(d){const cur=S.cur;S=d;S.cur=S.forms.find(f=>f.id===cur)?cur:S.forms[0].id;S.synced=true;lastSer=ser(S);hist=[];try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}all()}
 let pending=null;
 async function pull(first){
   if(!syncKey)return;
-  let r;try{r=await api('GET')}catch(e){setSt('ออฟไลน์ หรือเปิดนอกเว็บ Cloudflare จะซิงก์เมื่อออนไลน์');return}
+  let r;try{r=await api('GET')}catch(e){setSt(L_('ออฟไลน์ หรือเปิดนอกเว็บ Cloudflare จะซิงก์เมื่อออนไลน์'));return}
   if(r.s!==200){stErr(r.s);return}
   const sv=r.j||{};
   if(!sv.data){await push();return}
-  if(first&&!S.synced&&S.updated&&ser(sv.data)!==ser(S)){pending=sv.data;$('skChoice').hidden=false;setSt('เครื่องนี้กับ cloud มีข้อมูลต่างกัน เลือกว่าจะใช้ชุดไหน','#e9b949');return}
+  if(first&&!S.synced&&S.updated&&ser(sv.data)!==ser(S)){pending=sv.data;$('skChoice').hidden=false;setSt(L_('เครื่องนี้กับ cloud มีข้อมูลต่างกัน เลือกว่าจะใช้ชุดไหน'),'#e9b949');return}
   if((sv.updated||0)>(S.updated||0))adopt(sv.data);
   else if((sv.updated||0)<(S.updated||0)){await push();return}
-  S.synced=true;setSt('ซิงก์แล้ว '+hhmm(),'var(--mint)');
+  S.synced=true;setSt(L_('ซิงก์แล้ว ')+hhmm(),'var(--mint)');
 }
 async function push(){
   if(!syncKey||pending)return;
   if(!S.updated)S.updated=Date.now();
-  let r;try{r=await api('PUT',{updated:S.updated,data:S})}catch(e){setSt('ออฟไลน์ จะซิงก์เมื่อออนไลน์');return}
-  if(r.s===409&&r.j&&r.j.data){adopt(r.j.data);setSt('มีการแก้จากอีกเครื่อง ดึงข้อมูลล่าสุดแล้ว '+hhmm(),'var(--mint)');return}
+  let r;try{r=await api('PUT',{updated:S.updated,data:S})}catch(e){setSt(L_('ออฟไลน์ จะซิงก์เมื่อออนไลน์'));return}
+  if(r.s===409&&r.j&&r.j.data){adopt(r.j.data);setSt(L_('มีการแก้จากอีกเครื่อง ดึงข้อมูลล่าสุดแล้ว ')+hhmm(),'var(--mint)');return}
   if(r.s!==200){stErr(r.s);return}
   S.synced=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
-  setSt('ซิงก์แล้ว '+hhmm(),'var(--mint)');
+  setSt(L_('ซิงก์แล้ว ')+hhmm(),'var(--mint)');
 }
-$('skBtn').addEventListener('click',()=>{const v=$('skIn').value.trim();if(!v)return;syncKey=v;try{localStorage.setItem(SK,v)}catch(e){}$('skIn').value='';S.synced=false;setSt('กำลังเชื่อม…');pull(true)});
-$('skOff').addEventListener('click',()=>{syncKey='';try{localStorage.removeItem(SK)}catch(e){}S.synced=false;pending=null;$('skChoice').hidden=true;setSt('เลิกซิงก์แล้ว ข้อมูลยังอยู่ในเครื่องนี้')});
-$('useCloud').addEventListener('click',()=>{if(!pending)return;const d=pending;pending=null;$('skChoice').hidden=true;adopt(d);setSt('ใช้ข้อมูลจาก cloud แล้ว '+hhmm(),'var(--mint)')});
+$('skBtn').addEventListener('click',()=>{const v=$('skIn').value.trim();if(!v)return;syncKey=v;try{localStorage.setItem(SK,v)}catch(e){}$('skIn').value='';S.synced=false;setSt(L_('กำลังเชื่อม…'));pull(true)});
+$('skOff').addEventListener('click',()=>{syncKey='';try{localStorage.removeItem(SK)}catch(e){}S.synced=false;pending=null;$('skChoice').hidden=true;setSt(L_('เลิกซิงก์แล้ว ข้อมูลยังอยู่ในเครื่องนี้'))});
+$('useCloud').addEventListener('click',()=>{if(!pending)return;const d=pending;pending=null;$('skChoice').hidden=true;adopt(d);setSt(L_('ใช้ข้อมูลจาก cloud แล้ว ')+hhmm(),'var(--mint)')});
 $('useLocal').addEventListener('click',async()=>{pending=null;$('skChoice').hidden=true;S.updated=Date.now();await push()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 window.addEventListener('online',()=>pull());
-setSt(syncKey?'กำลังซิงก์…':'ยังไม่ได้เชื่อม');
+setSt(syncKey?L_('กำลังซิงก์…'):L_('ยังไม่ได้เชื่อม'));
 if(!S.inv)S.inv={alcohol:{qty:0,cost:0.102,low:100}};
-if(!S.packs)S.packs=[{id:'pk10',n:'ขวดสเปรย์ 10 ml',size:10},{id:'pk30',n:'ขวดสเปรย์ 30 ml',size:30},{id:'pk50',n:'ขวดสเปรย์ 50 ml',size:50},{id:'pklb',n:'ฉลาก',size:0}];
+if(!S.packs)S.packs=[{id:'pk10',n:L_('ขวดสเปรย์ 10 ml'),size:10},{id:'pk30',n:L_('ขวดสเปรย์ 30 ml'),size:30},{id:'pk50',n:L_('ขวดสเปรย์ 50 ml'),size:50},{id:'pklb',n:L_('ฉลาก'),size:0}];
 if(S.margin==null)S.margin=65;if(S.fee==null)S.fee=0;
 const IDEF={alc:{qty:0,cost:null,low:100},mat:{qty:0,cost:null,low:2},pack:{qty:0,cost:null,low:3}};
 const iKind=id=>id==='alcohol'?'alc':id.startsWith('pk')?'pack':'mat';
 const inv=id=>S.inv[id]||{...IDEF[iKind(id)]};
-const iName=id=>id==='alcohol'?'แอลกอฮอล์ 95%':iKind(id)==='pack'?((S.packs.find(p=>p.id===id)||{}).n||id):mat(id).n;
-const iUnit=id=>iKind(id)==='pack'?'ชิ้น':'ml';
-const baht=x=>'฿'+fmt(x,x<10?2:0);
+const iName=id=>id==='alcohol'?L_('แอลกอฮอล์ 95%'):iKind(id)==='pack'?L_((S.packs.find(p=>p.id===id)||{}).n||id):mat(id).n;
+const iUnit=id=>iKind(id)==='pack'?L_('ชิ้น'):'ml';
+const baht=x=>L_('฿')+fmt(x,x<10?2:0);
 function costFor(f,ml,conc){
   const c=calc(f),oil=ml*conc/100,k=c.tot?oil/S.dropMl/c.tot:0,miss=[];let m=0;
   f.items.forEach(([id,d])=>{const v=Math.round(d*k)*S.dropMl,i=inv(id);if(!v)return;if(i.cost==null)miss.push(mat(id).n);else m+=v*i.cost});
-  const ia=inv('alcohol'),a=(ml-oil)*(ia.cost||0);if(ia.cost==null)miss.push('แอลกอฮอล์');
+  const ia=inv('alcohol'),a=(ml-oil)*(ia.cost||0);if(ia.cost==null)miss.push(L_('แอลกอฮอล์'));
   let p=0;S.packs.filter(x=>x.size===ml||x.size===0).forEach(x=>{const i=inv(x.id);if(i.cost==null)miss.push(x.n);else p+=i.cost});
   const tot=m+a+p,den=1-(S.margin+S.fee)/100,raw=den>0?tot/den:0,price=Math.ceil(raw/10)*10,fee=price*S.fee/100;
   return {m,a,p,tot,price,profit:price-tot-fee,real:price?(price-tot-fee)/price:0,miss};
@@ -921,30 +941,30 @@ function renderPrice(){
   const f=F(),c=calc(f);if(!$('pConc').value||document.activeElement!==$('pConc'))$('pConc').value=Math.round(c.conc*100)||20;
   if(document.activeElement!==$('pMargin'))$('pMargin').value=S.margin;if(document.activeElement!==$('pFee'))$('pFee').value=S.fee;
   const conc=+$('pConc').value||20,sz=[10,30,50],r=sz.map(ml=>costFor(f,ml,conc)),row=(t,fn,cl='')=>`<tr class="${cl}"><td>${t}</td>${r.map(x=>`<td class="n">${fn(x)}</td>`).join('')}</tr>`;
-  if(!c.tot){$('pTable').innerHTML='';$('pHero').textContent='—';$('pHeroSub').textContent='สูตรนี้ยังไม่มีวัตถุดิบ';$('pMiss').textContent='';return}
-  $('pTable').innerHTML=`<tr><th></th>${sz.map(s=>`<th>${s} ml</th>`).join('')}</tr>`+row('วัตถุดิบ',x=>baht(x.m))+row('แอลกอฮอล์',x=>baht(x.a))+row('บรรจุภัณฑ์',x=>baht(x.p))+row('ต้นทุนรวม',x=>baht(x.tot),'tot')+row('ราคาขาย',x=>x.price?'฿'+fmt(x.price,0):'—','sell')+row('กำไร/ขวด',x=>baht(x.profit)+` · ${fmt(x.real*100,0)}%`,'pf');
+  if(!c.tot){$('pTable').innerHTML='';$('pHero').textContent='—';$('pHeroSub').textContent=L_('สูตรนี้ยังไม่มีวัตถุดิบ');$('pMiss').textContent='';return}
+  $('pTable').innerHTML=`<tr><th></th>${sz.map(s=>`<th>${s} ml</th>`).join('')}</tr>`+row(L_('วัตถุดิบ'),x=>baht(x.m))+row(L_('แอลกอฮอล์'),x=>baht(x.a))+row(L_('บรรจุภัณฑ์'),x=>baht(x.p))+row(L_('ต้นทุนรวม'),x=>baht(x.tot),'tot')+row(L_('ราคาขาย'),x=>x.price?L_('฿')+fmt(x.price,0):'—','sell')+row(L_('กำไร/ขวด'),x=>baht(x.profit)+` · ${fmt(x.real*100,0)}%`,'pf');
   const m=r.flatMap(x=>x.miss);$('pMiss').className='pnote'+(m.length?' w':'');
-  $('pMiss').textContent=(1-(S.margin+S.fee)/100<=0)?'มาร์จิ้นรวมค่าธรรมเนียมต้องน้อยกว่า 100%':m.length?`ยังไม่ได้ใส่ราคา: ${[...new Set(m)].join(', ')} ต้นทุนจริงจะสูงกว่านี้ ใส่ราคาได้ที่หน้าสต็อก`:'ราคาครบทุกรายการแล้ว ยังไม่รวมค่าส่งและค่ากล่อง ถ้ามีให้เพิ่มเป็นบรรจุภัณฑ์';
-  const h=r[1];$('pHero').textContent=h.price?'฿'+fmt(h.price,0):'—';$('pHeroSub').textContent=`ต้นทุน ${baht(h.tot)} · กำไร ${baht(h.profit)} ต่อขวด`;
+  $('pMiss').textContent=(1-(S.margin+S.fee)/100<=0)?L_('มาร์จิ้นรวมค่าธรรมเนียมต้องน้อยกว่า 100%'):m.length?`${L_('ยังไม่ได้ใส่ราคา: ')}${[...new Set(m)].join(', ')} ${L_('ต้นทุนจริงจะสูงกว่านี้ ใส่ราคาได้ที่หน้าสต็อก')}`:L_('ราคาครบทุกรายการแล้ว ยังไม่รวมค่าส่งและค่ากล่อง ถ้ามีให้เพิ่มเป็นบรรจุภัณฑ์');
+  const h=r[1];$('pHero').textContent=h.price?L_('฿')+fmt(h.price,0):'—';$('pHeroSub').textContent=`${L_('ต้นทุน ')}${baht(h.tot)} · ${L_('กำไร ')}${baht(h.profit)} ${L_('ต่อขวด')}`;
 }
 ['pMargin','pFee','pConc'].forEach(k=>$(k).addEventListener('input',e=>{const v=+e.target.value;if(k==='pMargin')S.margin=Math.min(95,Math.max(0,v||0));if(k==='pFee')S.fee=Math.min(50,Math.max(0,v||0));renderPrice();save()}));
 const openS={};
 function sItem(id){
   const i=inv(id),u=iUnit(id),low=i.t&&i.qty<=i.low,o=openS[id],cap=Math.max(i.low*4,i.qty,1);
-  return `<div class="si${low?' low':''}"><div class="r1"><b>${esc(iName(id))}</b><span class="n">${i.t?fmt(i.qty,1)+' '+u:'ยังไม่ได้ใส่'}${low?' · ใกล้หมด':''}</span></div>
+  return `<div class="si${low?' low':''}"><div class="r1"><b>${esc(iName(id))}</b><span class="n">${i.t?fmt(i.qty,1)+' '+u:L_('ยังไม่ได้ใส่')}${low?' · '+L_('ใกล้หมด'):''}</span></div>
   ${i.t?`<div class="bar"><i style="width:${Math.min(100,i.qty/cap*100)}%"></i></div>`:''}
-  <div class="r2"><span class="n">${i.cost!=null?baht(i.cost)+'/'+u:'ยังไม่มีราคา'}</span><span class="ab"><button data-s="add" data-id="${id}">+ เติม</button><button data-s="edit" data-id="${id}">แก้</button>${iKind(id)==='pack'?`<button data-s="rmp" data-id="${id}">ลบ</button>`:''}</span></div>
-  ${o==='add'?`<form class="sf" data-s="add" data-id="${id}"><label>ซื้อมา (${u})<input name="a" type="number" inputmode="decimal" min="0" step="any" required></label><label>ราคาที่จ่าย (บาท)<input name="p" type="number" inputmode="decimal" min="0" step="any" required></label><div class="full"><button>บันทึก</button></div></form>`:''}
-  ${o==='edit'?`<form class="sf" data-s="edit" data-id="${id}"><label>คงเหลือ (${u})<input name="q" type="number" inputmode="decimal" min="0" step="any" value="${i.t?i.qty:''}"></label><label>เตือนเมื่อเหลือ (${u})<input name="l" type="number" inputmode="decimal" min="0" step="any" value="${i.low}"></label><label>ราคาต่อ ${u} (บาท)<input name="c" type="number" inputmode="decimal" min="0" step="any" value="${i.cost??''}"></label>${iKind(id)==='pack'?`<label>ใช้กับขวด<select name="z">${[[0,'ทุกขวด'],[10,'10 ml'],[30,'30 ml'],[50,'50 ml'],[-1,'ไม่ผูก']].map(([v,t])=>`<option value="${v}" ${(S.packs.find(p=>p.id===id)||{}).size===v?'selected':''}>${t}</option>`).join('')}</select></label>`:''}<div class="full"><button>บันทึก</button></div></form>`:''}
+  <div class="r2"><span class="n">${i.cost!=null?baht(i.cost)+'/'+u:L_('ยังไม่มีราคา')}</span><span class="ab"><button data-s="add" data-id="${id}">+ ${L_('เติม')}</button><button data-s="edit" data-id="${id}">${L_('แก้')}</button>${iKind(id)==='pack'?`<button data-s="rmp" data-id="${id}">${L_('ลบ')}</button>`:''}</span></div>
+  ${o==='add'?`<form class="sf" data-s="add" data-id="${id}"><label>${L_('ซื้อมา (')}${u})<input name="a" type="number" inputmode="decimal" min="0" step="any" required></label><label>${L_('ราคาที่จ่าย (บาท)')}<input name="p" type="number" inputmode="decimal" min="0" step="any" required></label><div class="full"><button>${L_('บันทึก')}</button></div></form>`:''}
+  ${o==='edit'?`<form class="sf" data-s="edit" data-id="${id}"><label>${L_('คงเหลือ (')}${u})<input name="q" type="number" inputmode="decimal" min="0" step="any" value="${i.t?i.qty:''}"></label><label>${L_('เตือนเมื่อเหลือ (')}${u})<input name="l" type="number" inputmode="decimal" min="0" step="any" value="${i.low}"></label><label>${L_('ราคาต่อ ')}${u} (${L_('บาท)')}<input name="c" type="number" inputmode="decimal" min="0" step="any" value="${i.cost??''}"></label>${iKind(id)==='pack'?`<label>${L_('ใช้กับขวด')}<select name="z">${[[0,L_('ทุกขวด')],[10,'10 ml'],[30,'30 ml'],[50,'50 ml'],[-1,L_('ไม่ผูก')]].map(([v,t])=>`<option value="${v}" ${(S.packs.find(p=>p.id===id)||{}).size===v?'selected':''}>${t}</option>`).join('')}</select></label>`:''}<div class="full"><button>${L_('บันทึก')}</button></div></form>`:''}
   </div>`;
 }
 function lowList(){return [...Object.keys(S.inv)].filter(id=>{const i=S.inv[id];return i.t&&i.qty<=i.low&&(iKind(id)!=='pack'||S.packs.find(p=>p.id===id))&&(iKind(id)!=='mat'||S.lib.find(m=>m.id===id))})}
 function renderStock(){
   const used=new Set(S.forms.flatMap(f=>f.items.map(i=>i[0]))),mats=S.lib.filter(m=>used.has(m.id)||S.inv[m.id]),grp=[['Top','top'],['Middle','mid'],['Base','base']];
   const val=Object.entries(S.inv).reduce((a,[id,i])=>a+(i.t&&i.cost!=null?i.qty*i.cost:0),0),lw=lowList();
-  $('sSum').innerHTML=`<div><b class="n">${baht(val)}</b><span>มูลค่าสต็อก</span></div><div><b class="n">${lw.length}</b><span>รายการใกล้หมด</span></div><div><b class="n">${Object.values(S.inv).filter(i=>i.t).length}</b><span>รายการที่ติดตามอยู่</span></div>`;
+  $('sSum').innerHTML=`<div><b class="n">${baht(val)}</b><span>${L_('มูลค่าสต็อก')}</span></div><div><b class="n">${lw.length}</b><span>${L_('รายการใกล้หมด')}</span></div><div><b class="n">${Object.values(S.inv).filter(i=>i.t).length}</b><span>${L_('รายการที่ติดตามอยู่')}</span></div>`;
   $('stock').innerHTML=grp.map(([t,l])=>{const it=mats.filter(m=>m.l===l);return it.length?`<div class="card"><h3>${t}<span>${it.length}</span></h3>${it.map(m=>sItem(m.id)).join('')}</div>`:''}).join('')
-   +`<div class="card"><h3>แอลกอฮอล์และบรรจุภัณฑ์<span>${S.packs.length+1}</span></h3>${sItem('alcohol')}${S.packs.map(p=>sItem(p.id)).join('')}<form class="sf" data-s="newp" style="margin-top:12px"><label class="full" style="display:grid">เพิ่มบรรจุภัณฑ์<input name="n" placeholder="เช่น กล่องกระดาษ"></label><div class="full"><button>+ เพิ่ม</button></div></form></div>`;
+   +`<div class="card"><h3>${L_('แอลกอฮอล์และบรรจุภัณฑ์')}<span>${S.packs.length+1}</span></h3>${sItem('alcohol')}${S.packs.map(p=>sItem(p.id)).join('')}<form class="sf" data-s="newp" style="margin-top:12px"><label class="full" style="display:grid">${L_('เพิ่มบรรจุภัณฑ์')}<input name="n" placeholder="${L_('เช่น กล่องกระดาษ')}"></label><div class="full"><button>+ ${L_('เพิ่ม')}</button></div></form></div>`;
 }
 $('stock').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const id=b.dataset.id,a=b.dataset.s;
   if(a==='rmp'){snap();S.packs=S.packs.filter(p=>p.id!==id);delete S.inv[id];renderStock();renderPrice();save();return}
@@ -957,12 +977,13 @@ $('stock').addEventListener('submit',e=>{e.preventDefault();const f=e.target,id=
     S.inv[id]=i;openS[id]=null}
   renderStock();renderPrice();renderToday();renderDash();save()});
 function needOf(){const rows=mxRows(),oil=mx.ml*mx.conc/100,need={};rows.forEach(r=>{if(r[3])need[r[0].slice(2)]=r[4]*S.dropMl});need.alcohol=mx.ml-oil;S.packs.filter(p=>p.size===mx.ml||p.size===0).forEach(p=>need[p.id]=1);return need}
-function mxShort(){const n=needOf(),s=Object.entries(n).filter(([id,v])=>{const i=S.inv[id];return i&&i.t&&i.qty<v-1e-9}).map(([id,v])=>`${iName(id)} (มี ${fmt(S.inv[id].qty,1)} ต้องใช้ ${fmt(v,2)} ${iUnit(id)})`);return s.length?`<p class="mxw">สต็อกไม่พอ: ${esc(s.join(', '))} ผสมต่อได้ แต่สต็อกจะติดลบเป็น 0</p>`:''}
+function mxShort(){const n=needOf(),s=Object.entries(n).filter(([id,v])=>{const i=S.inv[id];return i&&i.t&&i.qty<v-1e-9}).map(([id,v])=>`${iName(id)} (${L_('มี ')}${fmt(S.inv[id].qty,1)} ${L_('ต้องใช้ ')}${fmt(v,2)} ${iUnit(id)})`);return s.length?`<p class="mxw">${L_('สต็อกไม่พอ: ')}${esc(s.join(', '))} ${L_('ผสมต่อได้ แต่สต็อกจะติดลบเป็น 0')}</p>`:''}
 function useStock(){const n=needOf();Object.entries(n).forEach(([id,v])=>{const i=S.inv[id];if(i&&i.t)i.qty=Math.max(0,+(i.qty-v).toFixed(3))})}
-const PAGES=[['home','ภาพรวม'],['library','สูตร'],['batches','บ่ม'],['calendar','ปฏิทิน'],['stock','สต็อก'],['shop','ช้อปปิ้ง'],['tips','มือใหม่'],['sync','ตั้งค่า']];
+const PAGES=[['home',L_('ภาพรวม')],['library',L_('สูตร')],['batches',L_('บ่ม')],['calendar',L_('ปฏิทิน')],['stock',L_('สต็อก')],['shop',L_('ช้อปปิ้ง')],['tips',L_('มือใหม่')],['sync',L_('ตั้งค่า')]];
+const NIC={"home": "<rect x=\"4\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"4\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"4\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"13\" y=\"13\" width=\"7\" height=\"7\" rx=\"2\"/>", "library": "<path d=\"M10 3h4M10.5 3v3.5M13.5 3v3.5\"/><rect x=\"6\" y=\"6.5\" width=\"12\" height=\"14.5\" rx=\"3.5\"/><path d=\"M6 14c2-1 4 1 6 0s4-1 6 0\"/>", "batches": "<path d=\"M7 3h10M7 21h10\"/><path d=\"M8 3c0 6 8 5 8 9M16 3c0 6-8 5-8 9M8 21c0-5 8-4 8-9M16 21c0-5-8-4-8-9\"/>", "calendar": "<rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"3\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/>", "stock": "<path d=\"M4 8l8-4 8 4v8l-8 4-8-4z\"/><path d=\"M4 8l8 4 8-4M12 12v8\"/>", "shop": "<path d=\"M3 4h2.5l2 11h10l2-8H7\"/><circle cx=\"9\" cy=\"19\" r=\"1.3\"/><circle cx=\"17\" cy=\"19\" r=\"1.3\"/>", "tips": "<path d=\"M9 18h6M10 21h4\"/><path d=\"M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z\"/>", "sync": "<circle cx=\"12\" cy=\"12\" r=\"3\"/><path d=\"M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1\"/>"};
 function route(){const h=location.hash.slice(1),p=PAGES.some(x=>x[0]===h)||h==='formula'?h:'home',nv=p==='formula'?'library':p;
   document.querySelectorAll('.pg').forEach(e=>e.hidden=e.dataset.pg!==p);
-  $('pnav').innerHTML=PAGES.map(([k,t])=>`<button data-p="${k}" class="${k===nv?'on':''}">${t}</button>`).join('');
+  $('pnav').innerHTML=PAGES.map(([k,t])=>`<button data-p="${k}" class="${k===nv?'on':''}" title="${t}" aria-label="${t}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NIC[k]}</svg><span>${t}</span></button>`).join('');
   window.scrollTo(0,0)}
 $('pnav').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)location.hash=b.dataset.p});
 window.addEventListener('hashchange',route);
@@ -970,16 +991,16 @@ function renderDash(){
   const bs=S.batches.map(b=>({b,D:b.weeks*7,day:diff(b.made,today())})),brew=bs.filter(x=>x.day<x.D),ready=bs.filter(x=>x.day>=x.D),lw=lowList();
   const val=bs.reduce((a,x)=>a+(x.b.price||0),0),cost=bs.reduce((a,x)=>a+(x.b.cost||0),0);
   const k=(h,t,v,sm,w)=>`<a class="card kpi${w?' w':''}" href="#${h}"><span>${t}</span><b class="n">${v}</b><small>${sm}</small></a>`;
-  $('kpis').innerHTML=k('batches','กำลังบ่ม',brew.length,brew.length?'ขวดถัดไปพร้อม '+rel(addD(brew.sort((a,c)=>a.D-a.day-(c.D-c.day))[0].b.made,brew[0].D)):'ยังไม่มีขวดที่บ่ม')
-    +k('batches','พร้อมใช้',ready.length,'ขวดที่บ่มครบแล้ว')
-    +k('stock','มูลค่าขายในมือ',val?'฿'+fmt(val,0):'—',cost?'ต้นทุนรวม '+baht(cost):'ผสมขวดแรกเพื่อเริ่มนับ')
-    +k('stock','สต็อกใกล้หมด',lw.length,lw.length?lw.slice(0,3).map(iName).join(', '):'ยังพอใช้ทุกรายการ',lw.length);
+  $('kpis').innerHTML=k('batches',L_('กำลังบ่ม'),brew.length,brew.length?L_('ขวดถัดไปพร้อม ')+rel(addD(brew.sort((a,c)=>a.D-a.day-(c.D-c.day))[0].b.made,brew[0].D)):L_('ยังไม่มีขวดที่บ่ม'))
+    +k('batches',L_('พร้อมใช้'),ready.length,L_('ขวดที่บ่มครบแล้ว'))
+    +k('stock',L_('มูลค่าขายในมือ'),val?L_('฿')+fmt(val,0):'—',cost?L_('ต้นทุนรวม ')+baht(cost):L_('ผสมขวดแรกเพื่อเริ่มนับ'))
+    +k('stock',L_('สต็อกใกล้หมด'),lw.length,lw.length?lw.slice(0,3).map(iName).join(', '):L_('ยังพอใช้ทุกรายการ'),lw.length);
   const top=[...bs].sort((a,c)=>(a.D-a.day)-(c.D-c.day)).filter(x=>x.day<x.D+7).slice(0,5);
-  $('dBatches').innerHTML=top.length?top.map(({b,D,day})=>`<a class="dl" href="#batches" style="text-decoration:none;color:inherit"><span><b>${esc(b.name)}</b> <small class="n">${b.ml} ml</small></span><span class="n">${day>=D?'พร้อมใช้':'อีก '+(D-day)+' วัน'}</span><span class="pb"><i style="width:${Math.min(100,Math.max(0,day/D*100))}%"></i></span></a>`).join(''):'<p class="muted">ยังไม่มีขวดที่บ่ม ไปที่หน้าสูตรแล้วกด "ผสมสูตรนี้"</p>';
-  $('dForms').innerHTML=S.forms.map(f=>{const c=calc(f),p=c.tot?costFor(f,30,Math.round(c.conc*100)||20):null;return `<button class="dl" data-f="${esc(f.id)}"><span><b>${esc(f.name||'ไม่มีชื่อ')}</b><br><small>${TONES[toneOf(f)].t}</small></span><span class="n">${p&&p.price&&!p.miss.length?'฿'+fmt(p.price,0)+'<br><small>30 ml</small>':'<small>ยังคิดราคาไม่ครบ</small>'}</span></button>`}).join('');
+  $('dBatches').innerHTML=top.length?top.map(({b,D,day})=>`<a class="dl" href="#batches" style="text-decoration:none;color:inherit"><span><b>${esc(b.name)}</b> <small class="n">${b.ml} ml</small></span><span class="n">${day>=D?L_('พร้อมใช้'):L_('อีก ')+(D-day)+' '+L_('วัน')}</span><span class="pb"><i style="width:${Math.min(100,Math.max(0,day/D*100))}%"></i></span></a>`).join(''):'<p class="muted">'+L_('ยังไม่มีขวดที่บ่ม ไปที่หน้าสูตรแล้วกด ')+'"'+L_('ผสมสูตรนี้')+'"</p>';
+  $('dForms').innerHTML=S.forms.map(f=>{const c=calc(f),p=c.tot?costFor(f,30,Math.round(c.conc*100)||20):null;return `<button class="dl" data-f="${esc(f.id)}"><span><b>${esc(f.name||L_('ไม่มีชื่อ'))}</b><br><small>${TONES[toneOf(f)].t}</small></span><span class="n">${p&&p.price&&!p.miss.length?L_('฿')+fmt(p.price,0)+'<br><small>30 ml</small>':'<small>'+L_('ยังคิดราคาไม่ครบ')+'</small>'}</span></button>`}).join('');
 }
 $('dForms').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.cur=b.dataset.f;all();location.hash='formula'});
-const TONES={clean:{n:'CLEAN',t:'สะอาด',c:'#6f86b8',bg:'#f2f5fb',l:['#e6ecf8','#b8c7e6']},fresh:{n:'FRESH',t:'สดชื่น',c:'#2fae70',bg:'#eff8f3',l:['#d9f3e5','#8fd9b4']},floral:{n:'FLORAL',t:'ดอกไม้',c:'#cf7f6c',bg:'#fcf3f0',l:['#fbe6df','#f0b9a8']},warm:{n:'WARM',t:'อบอุ่น',c:'#bf8f2e',bg:'#fbf6ec',l:['#f8eacb','#e6c06a']},woody:{n:'WOODY',t:'ไม้',c:'#8a7460',bg:'#f6f2ee',l:['#ece3d8','#bea88f']}};
+const TONES={clean:{n:'CLEAN',t:L_('สะอาด'),c:'#6f86b8',bg:'#f2f5fb',l:['#e6ecf8','#b8c7e6']},fresh:{n:'FRESH',t:L_('สดชื่น'),c:'#2fae70',bg:'#eff8f3',l:['#d9f3e5','#8fd9b4']},floral:{n:'FLORAL',t:L_('ดอกไม้'),c:'#cf7f6c',bg:'#fcf3f0',l:['#fbe6df','#f0b9a8']},warm:{n:'WARM',t:L_('อบอุ่น'),c:'#bf8f2e',bg:'#fbf6ec',l:['#f8eacb','#e6c06a']},woody:{n:'WOODY',t:L_('ไม้'),c:'#8a7460',bg:'#f6f2ee',l:['#ece3d8','#bea88f']}};
 const IC={
  cit:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5.5"/><path d="M12 6.5v11M6.5 12h11M8.1 8.1l7.8 7.8M15.9 8.1l-7.8 7.8"/>',
  man:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 6c0-2 1.5-3 3.5-3-.2 2-1.5 3-3.5 3z"/><circle cx="9.5" cy="11.5" r=".6"/><circle cx="13.5" cy="15" r=".6"/>',
@@ -1007,7 +1028,7 @@ function autoTone(f){
 }
 const toneOf=f=>TONES[f.tone]?f.tone:autoTone(f);
 function bottle(f,uid2){
-  const t=TONES[toneOf(f)],c=calc(f),fill=c.tot?Math.min(.85,.35+c.conc):.4,top=52+126*(1-fill),w=(f.name||'สูตรใหม่').toUpperCase().split(/\s+/),l1=w.slice(0,Math.ceil(w.length/2)).join(' '),l2=w.slice(Math.ceil(w.length/2)).join(' ');
+  const t=TONES[toneOf(f)],c=calc(f),fill=c.tot?Math.min(.85,.35+c.conc):.4,top=52+126*(1-fill),w=(f.name||L_('สูตรใหม่')).toUpperCase().split(/\s+/),l1=w.slice(0,Math.ceil(w.length/2)).join(' '),l2=w.slice(Math.ceil(w.length/2)).join(' ');
   return `<svg viewBox="0 0 160 200" class="btl" aria-hidden="true"><defs><linearGradient id="cg${uid2}" x1="0" x2="1"><stop offset="0" stop-color="#fdfdfe"/><stop offset="1" stop-color="#d9dee6"/></linearGradient><linearGradient id="lg${uid2}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${t.l[0]}"/><stop offset="1" stop-color="${t.l[1]}"/></linearGradient><clipPath id="cp${uid2}"><rect x="40" y="52" width="80" height="126" rx="14"/></clipPath></defs>
   <ellipse cx="88" cy="188" rx="54" ry="7" fill="rgba(30,40,50,.08)"/>
   <rect x="58" y="12" width="44" height="34" rx="7" fill="url(#cg${uid2})" stroke="rgba(120,130,150,.25)"/><rect x="64" y="45" width="32" height="8" fill="#cfd5de"/>
@@ -1021,19 +1042,19 @@ function ratingOf(f){const r=S.batches.filter(b=>b.fid===f.id).flatMap(b=>(b.log
 let libF='all';const refShow=new Set();
 function renderLib(){
   const tones=[...new Set(S.forms.map(toneOf))];
-  $('libChips').innerHTML=[['all','ทั้งหมด'],...Object.keys(TONES).filter(k=>tones.includes(k)).map(k=>[k,TONES[k].n])].map(([k,t])=>`<button data-tf="${k}" class="${libF===k?'on':''}">${t}</button>`).join('');
+  $('libChips').innerHTML=[['all',L_('ทั้งหมด')],...Object.keys(TONES).filter(k=>tones.includes(k)).map(k=>[k,TONES[k].n])].map(([k,t])=>`<button data-tf="${k}" class="${libF===k?'on':''}">${t}</button>`).join('');
   const fs=S.forms.filter(f=>libF==='all'||toneOf(f)===libF);
-  $('libCount').textContent=`${S.forms.length} สูตร`;
+  $('libCount').textContent=`${S.forms.length} ${L_('สูตร')}`;
   $('lib').innerHTML=fs.map((f,i)=>{const tk=toneOf(f),t=TONES[tk],c=calc(f),top=[...f.items].sort((a,b)=>b[1]-a[1]).slice(0,4),r=ratingOf(f),p=c.tot?costFor(f,30,Math.round(c.conc*100)||20):null;
     return `<article class="lc" style="--tc:${t.c};--tb:${t.bg}">
       <div class="lt">${svgI(TIC[tk],16)}<span>${t.n}</span></div>
       ${bottle(f,'l'+i)}
-      <h3>${esc(f.name||'สูตรใหม่')}</h3><p class="lr">${t.t}${f.ref?` · <button class="rv" data-rv="${esc(f.id)}">${refShow.has(f.id)?esc(f.ref):'แรงบันดาลใจ'}</button>`:''}</p>
-      <div class="ls" aria-label="${r?'คะแนน '+r.avg.toFixed(1):'ยังไม่มีคะแนน'}">${r?[1,2,3,4,5].map(n=>`<i class="${n<=Math.round(r.avg)?'on':''}">★</i>`).join('')+`<small class="n">${r.avg.toFixed(1)}</small>`:'<small>ยังไม่มีคะแนน</small>'}</div>
+      <h3>${esc(f.name||L_('สูตรใหม่'))}</h3><p class="lr">${t.t}${f.ref?` · <button class="rv" data-rv="${esc(f.id)}">${refShow.has(f.id)?esc(f.ref):L_('แรงบันดาลใจ')}</button>`:''}</p>
+      <div class="ls" aria-label="${r?L_('คะแนน ')+r.avg.toFixed(1):L_('ยังไม่มีคะแนน')}">${r?[1,2,3,4,5].map(n=>`<i class="${n<=Math.round(r.avg)?'on':''}">★</i>`).join('')+`<small class="n">${r.avg.toFixed(1)}</small>`:'<small>'+L_('ยังไม่มีคะแนน')+'</small>'}</div>
       <div class="ln">${top.map(([id])=>`<span><b style="color:${L[mat(id).l].c}">${svgI(MIC[id]||'drop')}</b><small>${esc(mat(id).n.replace(/ \/.*$/,'').replace(' 10%',''))}</small></span>`).join('')}</div>
-      <p class="ld2">${esc(f.desc||'')}</p>
-      <div class="lp n">${p&&p.price&&!p.miss.length?`30 ml · ฿${fmt(p.price,0)}`:`${c.tot} หยด · ${fmt(c.conc*100,0)}%`}</div>
-      <div class="lb"><button data-open="${esc(f.id)}">เปิดสูตร</button><button data-mix="${esc(f.id)}" class="g">ผสม</button></div>
+      <p class="ld2">${esc(L_(f.desc||''))}</p>
+      <div class="lp n">${p&&p.price&&!p.miss.length?`30 ml · ${L_('฿')}${fmt(p.price,0)}`:`${c.tot} ${L_('หยด · ')}${fmt(c.conc*100,0)}%`}</div>
+      <div class="lb"><button data-open="${esc(f.id)}">${L_('เปิดสูตร')}</button><button data-mix="${esc(f.id)}" class="g">${L_('ผสม')}</button></div>
     </article>`}).join('');
 }
 $('libChips').addEventListener('click',e=>{const b=e.target.closest('[data-tf]');if(!b)return;libF=b.dataset.tf;renderLib()});
@@ -1042,7 +1063,8 @@ let sub='edit';
 function renderSub(){document.querySelectorAll('.sub').forEach(e=>e.hidden=e.dataset.sub!==sub);$('subnav').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sb===sub))}
 $('subnav').addEventListener('click',e=>{const b=e.target.closest('[data-sb]');if(!b)return;sub=b.dataset.sb;renderSub()});
 $('ftone').addEventListener('change',e=>{snap();F().tone=e.target.value||undefined;renderLib();save()});
-$('refTog').addEventListener('click',()=>{const h=!$('fref').hidden;$('fref').hidden=h;$('refTog').textContent=h?'แสดงแรงบันดาลใจ':'ซ่อนแรงบันดาลใจ'});
+$('refTog').addEventListener('click',()=>{const h=!$('fref').hidden;$('fref').hidden=h;$('refTog').textContent=h?L_('แสดงแรงบันดาลใจ'):L_('ซ่อนแรงบันดาลใจ')});
+$('langBtn').textContent=LANG==='en'?'ไทย':'EN';$('langBtn').addEventListener('click',()=>{try{localStorage.setItem(LKEY,LANG==='en'?'th':'en')}catch(e){}location.reload()});
 if(!S.shop)S.shop={};lastSer=ser(S);
 all();route();
 if(syncKey)pull(true);
