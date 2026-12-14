@@ -1129,10 +1129,11 @@ function labelSVG(f,bi,o={}){
     if(D.notes.length){g+=T(x0,y+.4,D.notes.join(' · '),2.3);}
     g+=T(x0,R-6,'chiang mai · thailand',2.2,'start','letter-spacing=".3"');
   }else if(lay==='bleed'){
-    const mw=84,mh=mw/LOGO.mark.r;bleed+=img('mark',8,-mh*.36,mw);
-    let y=mh*.64+6;const [ls,fs]=name(16,84,9);y+=fs*.78;ls.forEach(l=>{g+=T(8,y,l,fs,'start','font-weight="600" letter-spacing="-.2"');y+=fs*1.02});
-    g+=T(8,y+.6,D.g,3);y+=3.6;g+=rule(8,92,y);y+=3.8;const [rg,y2]=rows(8,92,y,2.35,3.4);g+=rg;
-    g+=T(8,R-5.5,'chiang mai · thailand',2.1,'start','letter-spacing=".3"')+img('word',66,R-5.5-26/LOGO.word.r*.78,26);
+    const mw=76,mh=mw/LOGO.mark.r;bleed+=img('mark',(100-mw)/2,5,mw);
+    const y0=mh+10.5;let y=y0,t='';const [ls,fs]=name(16,84,9);y+=fs*.78;ls.forEach(l=>{t+=T(8,y,l,fs,'start','font-weight="600" letter-spacing="-.2"');y+=fs*1.02});
+    t+=T(8,y+.6,D.g,3);y+=3.6;t+=rule(8,92,y);y+=3.8;const [rg,y2]=rows(8,92,y,2.35,3.4);t+=rg;y=y2;
+    const room=R-9.5-y0,need=y-y0,k=need>room?room/need:1;g+=`<g transform="translate(${(8-8*k).toFixed(2)} ${(y0-y0*k).toFixed(2)}) scale(${k.toFixed(3)})">${t}</g>`;
+    g+=T(8,R-5,'chiang mai · thailand',2.1,'start','letter-spacing=".3"')+img('word',66,R-5-26/LOGO.word.r*.78,26);
   }else if(lay==='footer'){
     let y=7;g+=T(8,y+2,D.g,2.9)+T(92,y+2,D.lot,2.9,'end');y+=5;g+=rule(8,92,y);const [ls,fs]=name(12,84,11);y+=fs*.82+2.5;
     ls.forEach(l=>{g+=T(8,y,l,fs,'start','font-weight="600" letter-spacing="-.3"');y+=fs*1.0});y+=.8;
