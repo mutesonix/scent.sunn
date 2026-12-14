@@ -4,6 +4,7 @@ scent.sunn — personal perfume formulation web app by SUNN.
 
 - `index.html` — the whole app (no build step)
 - `functions/api/state.js` — Cloudflare Pages Function for cross-device sync
+- `icons/`, `manifest.webmanifest` — favicon and home-screen icons
 
 ## Cloudflare Pages
 

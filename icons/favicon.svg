@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="g" cx=".28" cy=".2" r=".85">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".14" stop-color="#bfeed4"/>
+      <stop offset=".5" stop-color="#46c285"/>
+      <stop offset="1" stop-color="#1f8f58"/>
+    </radialGradient>
+    <radialGradient id="rim" cx=".5" cy=".5" r=".5">
+      <stop offset=".82" stop-color="#1f8f58" stop-opacity="0"/>
+      <stop offset="1" stop-color="#14623c" stop-opacity=".45"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#g)"/>
+  <circle cx="32" cy="32" r="30" fill="url(#rim)"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="5">
+    <path d="M42.5 21.5c-2.2-3-5.6-4.5-9.2-4.5-5.6 0-9.3 3.2-9.3 7.4 0 9.4 19.6 5.6 19.6 15.2 0 4.6-4.1 7.9-10 7.9-4.2 0-7.8-1.8-9.6-4.9" stroke="#17744a" opacity=".55" transform="translate(4.5 3.5)"/>
+    <path d="M42.5 21.5c-2.2-3-5.6-4.5-9.2-4.5-5.6 0-9.3 3.2-9.3 7.4 0 9.4 19.6 5.6 19.6 15.2 0 4.6-4.1 7.9-10 7.9-4.2 0-7.8-1.8-9.6-4.9" stroke="#ffffff" transform="translate(-2.5 -1.5)"/>
+  </g>
+  <ellipse cx="16.5" cy="13.5" rx="5" ry="2.6" fill="#fff" opacity=".55" transform="rotate(-38 16.5 13.5)"/>
+</svg>
