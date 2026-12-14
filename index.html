@@ -42,13 +42,36 @@ h1,h2,h3,p{margin:0}
 .tabs{flex:1;gap:6px;overflow-x:auto;scrollbar-width:none}
 .tabs button{flex:none;border:0;border-radius:8px;font-size:13px;min-height:32px;white-space:nowrap;background:none;color:var(--mute)}
 .tabs button.on{background:var(--dark);color:#fff}
+.pg[hidden]{display:none}
+.pg>.sec:first-child{padding-top:36px}
+.ftabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;background:var(--card);border-radius:14px;padding:6px;margin-bottom:16px}
+.ftabs button{flex:none;border:0;border-radius:8px;font-size:13px;min-height:32px;white-space:nowrap;background:none;color:var(--mute)}
+.ftabs button.on{background:var(--bg);color:var(--ink);font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:16px}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{display:flex;flex-direction:column;min-height:150px;text-decoration:none;color:inherit}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi b{font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1;margin-top:auto}
+.kpi small{font-size:12px;color:var(--mute);margin-top:6px}
+.kpi.w b{color:var(--warn)}
+.dash2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+@media(max-width:760px){.dash2{grid-template-columns:minmax(0,1fr)}}
+.dash2 h3{font-weight:500;font-size:17px;display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.dash2 h3 a{font-size:13px;font-weight:400;color:var(--mint);text-decoration:none}
+.dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);align-items:center;font-size:15px;cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;border-radius:0;text-align:left;width:100%;min-height:0}
+.dl small{font-size:12px;color:var(--mute)}
+.dl .pb{grid-column:1/-1;height:5px;border-radius:3px;background:var(--bg);overflow:hidden}
+.dl .pb i{display:block;height:100%;background:var(--mint)}
+.dl b{font-weight:500}
+.dl .n{text-align:right}
+
 .cta{flex:none;white-space:nowrap;display:flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border:0;padding:0 5px 0 16px;font-size:13px;min-height:44px}
 .cta i{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;font-style:normal}
 @media(max-width:640px){.tnav{display:grid;grid-template-columns:minmax(0,1fr) auto}.tabs{grid-column:1/-1;grid-row:2}}
 </style>
 <nav class="tnav">
   <div class="cell logo">scent<i></i>sunn</div>
-  <div class="cell tabs" id="tabs"></div>
+  <div class="cell tabs" id="pnav"></div>
   <button class="cta" id="newBtn">สูตรใหม่ <i>↗</i></button>
 </nav>
 
@@ -70,10 +93,17 @@ h1,h2,h3,p{margin:0}
 .tipday p{font-size:15px;color:#3d4a44}
 .muted{color:var(--mute);font-size:14px}
 </style>
+<div class="pg" data-pg="home" hidden>
 <section class="today">
   <div class="card" id="todayList"></div>
   <div class="card tipday"><div class="tag">เคล็ดลับวันนี้</div><div id="tipDay"></div></div>
 </section>
+<section class="kpis" id="kpis"></section>
+<section class="dash2">
+  <div class="card"><h3>ขวดที่บ่มอยู่<a href="#batches">ดูทั้งหมด →</a></h3><div id="dBatches"></div></div>
+  <div class="card"><h3>สูตรของฉัน<a href="#formula">เปิดหน้าสูตร →</a></h3><div id="dForms"></div></div>
+</section>
+</div>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
@@ -108,6 +138,8 @@ h1,h2,h3,p{margin:0}
 .legend>span{background:rgba(255,255,255,.75);backdrop-filter:blur(8px);border-radius:99px;padding:4px 12px;font-size:13px}
 .legend b{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 </style>
+<div class="pg" data-pg="formula" hidden>
+<div class="ftabs" id="tabs"></div>
 <section class="hero">
   <div class="col">
     <div class="card intro">
@@ -287,6 +319,38 @@ h1,h2,h3,p{margin:0}
 .tip b{font-weight:500;font-size:17px;line-height:1.3;margin-top:18px}
 .tip p{font-size:14px;color:var(--mute);line-height:1.5}
 </style>
+<style>
+.pr2{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+@media(max-width:860px){.pr2{grid-template-columns:minmax(0,1fr)}}
+.pt{width:100%;border-collapse:collapse;font-size:15px}
+.pt th{font-size:13px;color:var(--mute);font-weight:400;text-align:right;padding:0 0 10px}
+.pt th:first-child,.pt td:first-child{text-align:left}
+.pt td{padding:9px 0;border-top:1px solid var(--line);text-align:right}
+.pt tr.tot td{font-weight:600;border-top:1px solid var(--ink)}
+.pt tr.sell td{font-size:20px;font-weight:500;border-top:0;padding-top:14px}
+.pt tr.sell td:not(:first-child){color:var(--mint)}
+.pt tr.pf td{font-size:13px;color:var(--mute);border-top:0;padding-top:2px}
+.pnote{font-size:13px;color:var(--mute);margin-top:16px;line-height:1.55}
+.pnote.w{color:var(--warn)}
+.big2{font-size:clamp(36px,6vw,52px);font-weight:400;line-height:1;margin:14px 0 6px}
+</style>
+<div class="sec"><div class="tag">ราคาขาย</div><h2 class="big">ต้นทุนต่อขวด<br><em>และราคาขายแนะนำ</em></h2></div>
+<section class="pr2">
+  <div class="card">
+    <div class="ctl"><label>มาร์จิ้น %<input id="pMargin" type="number" inputmode="decimal" min="0" max="90" class="n"></label><label>ค่าธรรมเนียมขาย %<input id="pFee" type="number" inputmode="decimal" min="0" max="40" class="n"></label><label>ความเข้มข้น %<input id="pConc" type="number" inputmode="decimal" min="1" max="40" class="n"></label></div>
+    <div class="scroll"><table class="pt" id="pTable"></table></div>
+    <p class="pnote" id="pMiss"></p>
+  </div>
+  <div class="card dk">
+    <div class="tag" style="margin:0;color:#8d939c">ขวด 30 ml</div>
+    <p class="big2 n" id="pHero"></p>
+    <p class="muted" id="pHeroSub"></p>
+    <p class="muted" style="margin-top:auto;line-height:1.6">มาร์จิ้น 65% หมายถึงกำไร 65% ของราคาขาย ราคาขาย = ต้นทุน ÷ (1 − มาร์จิ้น − ค่าธรรมเนียม) เท่ากับราว 2.9 เท่าของต้นทุนเมื่อไม่มีค่าธรรมเนียม ราคาปัดขึ้นเป็นหลักสิบ ใส่ราคาวัตถุดิบในส่วนสต็อกก่อน ตัวเลขถึงจะครบ</p>
+  </div>
+</section>
+
+</div>
+<div class="pg" data-pg="batches" hidden>
 <div class="sec"><div class="tag">กำลังบ่ม</div><h2 class="big">ขวดที่บ่มอยู่<br><em>นับถอยหลังทุกขวด</em></h2></div>
 <section class="batches" id="batches"></section>
 
@@ -307,8 +371,41 @@ h1,h2,h3,p{margin:0}
   </div>
 </section>
 
+<style>
+.stk{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
+.stk h3{font-weight:500;font-size:17px;margin-bottom:6px;display:flex;justify-content:space-between}
+.stk h3 span{color:var(--mute);font-weight:400;font-size:13px}
+.si{padding:12px 0;border-top:1px solid var(--line);display:grid;gap:6px}
+.si .r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:15px}
+.si .r1 b{font-weight:500}
+.si .r2{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mute)}
+.si .bar{height:6px;border-radius:3px;background:var(--bg);overflow:hidden}
+.si .bar i{display:block;height:100%;background:var(--mint)}
+.si.low .bar i{background:var(--warn)}
+.si.low .r1 span{color:var(--warn)}
+.si .ab{display:flex;gap:6px}
+.si .ab button{min-height:26px;font-size:12px;padding:0 10px;background:var(--bg);border:0}
+.sf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.sf label{display:grid;gap:3px;font-size:12px;color:var(--mute)}
+.sf input,.sf select{background:var(--bg);border:0;width:100%}
+.sf .full{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.sf .full button{background:var(--dark);color:#fff;border:0}
+.ssum{display:flex;gap:40px;flex-wrap:wrap;margin-bottom:16px}
+.ssum b{display:block;font-size:30px;font-weight:400}
+.ssum span{font-size:13px;color:var(--mute)}
+.mxw{font-size:13px;color:var(--warn);margin-top:10px;line-height:1.5}
+</style>
+</div>
+<div class="pg" data-pg="stock" hidden>
+<div class="sec"><div class="tag">สต็อก</div><h2 class="big">ของในสต็อก<br><em>หักอัตโนมัติตอนผสม</em></h2></div>
+<div class="card ssum" id="sSum"></div>
+<section class="stk" id="stock"></section>
+
+</div>
+<div class="pg" data-pg="tips" hidden>
 <div class="sec"><div class="tag">มือใหม่</div><h2 class="big">เคล็ดลับ<br><em>สำหรับมือใหม่</em></h2></div>
 <section class="tips" id="tips"></section>
+</div>
 
 <style>
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
@@ -329,6 +426,7 @@ h1,h2,h3,p{margin:0}
 .prog i{flex:1;max-width:280px;height:8px;border-radius:4px;background:var(--card);overflow:hidden}
 .prog i b{display:block;height:100%;background:var(--mint);transition:width .3s}
 </style>
+<div class="pg" data-pg="stock" hidden>
 <div class="sec"><div class="tag">ช้อปปิ้งลิสต์</div><h2 class="big">ของที่ต้องซื้อ<br><em>ทั้งหมดในช้อปปี้</em></h2><div class="prog"><i><b id="progBar"></b></i><span id="progTxt" class="n"></span></div></div>
 <section class="shop" id="shop"></section>
 
@@ -341,7 +439,7 @@ h1,h2,h3,p{margin:0}
 footer{padding:28px 16px 16px;color:var(--mute);font-size:13px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 </style>
 <style>
-.sync{margin-top:110px}
+.sync{margin-top:0}
 .syncrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .syncrow input{flex:1;min-width:180px;background:var(--bg);border:0}
 .syncrow button{background:var(--dark);color:#fff;border:0}
@@ -351,6 +449,9 @@ footer{padding:28px 16px 16px;color:var(--mute);font-size:13px;display:flex;just
 .howto{font-size:14px;color:var(--mute);line-height:1.6;padding-left:18px;margin:0}
 .howto code{background:var(--bg);border-radius:6px;padding:1px 6px;font-size:13px;color:var(--ink)}
 </style>
+</div>
+<div class="pg" data-pg="sync" hidden>
+<div class="sec"><div class="tag">ตั้งค่า</div><h2 class="big">ซิงก์<br><em>และสำรองข้อมูล</em></h2></div>
 <section class="card bk sync">
   <div><h3 style="font-weight:500;font-size:18px">ซิงก์ข้ามเครื่อง</h3><p>ใส่รหัสเดียวกับ <span class="n">SYNC_KEY</span> ที่ตั้งไว้ใน Cloudflare ทุกเครื่องที่ใส่รหัสเดียวกันจะเห็นสูตร ขวดที่บ่ม และบันทึกชุดเดียวกัน แก้ที่ไหนก็ซิงก์ให้เองภายในไม่กี่วินาที</p>
     <div class="syncrow"><input id="skIn" type="password" placeholder="รหัสซิงก์" autocomplete="off" aria-label="รหัสซิงก์"><button id="skBtn">เชื่อม</button><button id="skOff" style="background:var(--bg);color:var(--mute)" hidden>เลิกซิงก์เครื่องนี้</button></div>
@@ -365,6 +466,7 @@ footer{padding:28px 16px 16px;color:var(--mute);font-size:13px;display:flex;just
   <div class="acts"><button id="copyBtn">คัดลอก JSON</button><button id="importBtn">นำเข้า</button><button id="resetBtn">คืนค่า preset</button></div><p id="ioMsg"></p></div>
   <textarea id="io" placeholder="วาง JSON ที่นี่" aria-label="JSON"></textarea>
 </section>
+</div>
 <footer><span>scent.sunn — by SUNN.</span><span>1 หยด ≈ 0.05 ml · Ambroxan ในสูตรคือแบบละลาย 10%</span></footer>
 </div>
 
@@ -518,8 +620,8 @@ function renderShop(){
 }
 $('shop').addEventListener('change',e=>{const id=e.target.dataset.shop;if(!id)return;S.shop[id]=e.target.checked;renderShop();save()});
 function renderHead(){const f=F();$('fname').value=f.name||'';$('fref').value=f.ref||'';$('fdesc').value=f.desc||'';$('alc').value=f.alc;$('notes').value=f.notes||'';$('undoBtn').disabled=!hist.length}
-function all(){renderShop();renderTabs();renderHead();renderRows();renderAddSel();renderStats();renderScale();renderToday();renderBatches();renderCal();save()}
-function live(){renderRows();renderStats();renderScale();save()}
+function all(){renderShop();renderTabs();renderHead();renderRows();renderAddSel();renderStats();renderScale();renderToday();renderBatches();renderCal();renderPrice();renderStock();renderDash();save()}
+function live(){renderRows();renderStats();renderScale();renderPrice();save()}
 
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.cur=b.dataset.id;all()});
 $('rows').addEventListener('click',e=>{
@@ -539,7 +641,7 @@ $('cSave').addEventListener('click',()=>{const n=$('cName').value.trim();if(!n)r
 ['fname','fref','fdesc'].forEach(k=>{$(k).addEventListener('focus',snap);$(k).addEventListener('input',e=>{F()[{fname:'name',fref:'ref',fdesc:'desc'}[k]]=e.target.value;if(k==='fname')renderTabs();save()})});
 $('alc').addEventListener('focus',snap);
 $('alc').addEventListener('input',e=>{F().alc=Math.max(0,+e.target.value||0);renderStats();save()});
-$('newBtn').addEventListener('click',()=>{snap();const id=uid();S.forms.push({id,name:'สูตรใหม่',ref:'',desc:'',alc:7,items:[],notes:''});S.cur=id;all();$('fname').select()});
+$('newBtn').addEventListener('click',()=>{snap();const id=uid();S.forms.push({id,name:'สูตรใหม่',ref:'',desc:'',alc:7,items:[],notes:''});S.cur=id;all();location.hash='formula';setTimeout(()=>$('fname').select(),50)});
 $('dupBtn').addEventListener('click',()=>{snap();const f=clone(F());f.id=uid();f.name=(f.name||'')+' 2';f.made='';S.forms.splice(S.forms.indexOf(F())+1,0,f);S.cur=f.id;all()});
 let delArm=0;
 $('delBtn').addEventListener('click',()=>{
@@ -615,7 +717,7 @@ function renderBatches(){
     const tl=ev.filter(e=>e.k!=='eval').map((e,i,a)=>(i?`<i class="${e.date<=today()?'f':''}"></i>`:'')+`<span class="${e.date<=today()?'f':''}" title="${esc(e.t)} ${thS(e.date)}"></span>`).join('');
     return `<div class="card bt">
       <div class="hd"><div class="ring"><svg viewBox="0 0 96 96"><circle cx="48" cy="48" r="42" fill="none" stroke="var(--bg)" stroke-width="6"/><circle cx="48" cy="48" r="42" fill="none" stroke="var(--mint)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}"/></svg><div>${day>=D?'<b>พร้อม</b><span>ใช้ได้แล้ว</span>':day<0?`<b class="n">${-day}</b><span>วันก่อนเริ่ม</span>`:`<b class="n">${day}</b><span>จาก ${D} วัน</span>`}</div></div>
-      <div><h3>${esc(b.name)}</h3><div class="meta n">${b.ml} ml · ${b.conc}% · ผสม ${thS(b.made)} · พร้อม ${thS(addD(b.made,D))}</div></div></div>
+      <div><h3>${esc(b.name)}</h3><div class="meta n">${b.ml} ml · ${b.conc}% · ผสม ${thS(b.made)} · พร้อม ${thS(addD(b.made,D))}${b.cost?` · ต้นทุน ${baht(b.cost)}${b.price?' · ขาย ฿'+fmt(b.price,0):''}`:''}</div></div></div>
       <div class="phase">${esc(phase(b))}${nx?`<br><b>ถัดไป:</b> ${esc(nx.t)} · ${rel(nx.date)}`:''}</div>
       <div><div class="tl">${tl}</div><div class="tll"><span>ผสม</span><span>พร้อมใช้</span></div></div>
       <div class="bacts"><button data-b="j" data-id="${b.id}">บันทึกการดม${b.log&&b.log.length?` (${b.log.length})`:''}</button><button data-b="r" data-id="${b.id}">สูตรขวดนี้</button><button data-b="del" data-id="${b.id}">${delB===b.id?'กดอีกครั้งเพื่อลบ':'ลบ'}</button></div>
@@ -627,7 +729,7 @@ function taskRow(e,showB=true){const d=diff(today(),e.date);return `<div class="
 function renderToday(){
   const ev=events().filter(e=>!e.done&&e.date<=today()).sort((a,b)=>a.date<b.date?-1:1);
   const nx=events().filter(e=>!e.done&&e.date>today()).sort((a,b)=>a.date<b.date?-1:1)[0];
-  $('todayList').innerHTML=`<h3>วันนี้ต้องทำ<span>${thL(today())}</span></h3>`+(ev.length?ev.map(e=>taskRow(e)).join(''):`<p class="muted">${S.batches.length?'วันนี้ไม่มีงาน':'ยังไม่มีขวดที่บ่มอยู่ เลือกสูตรแล้วกด "ผสมสูตรนี้" เพื่อเริ่ม'}</p>`)+(nx?`<p class="muted" style="margin-top:10px">ถัดไป: ${esc(nx.t)} · ${esc(nx.b.name)} · ${rel(nx.date)}</p>`:'');
+  $('todayList').innerHTML=`<h3>วันนี้ต้องทำ<span>${thL(today())}</span></h3>`+(ev.length?ev.map(e=>taskRow(e)).join(''):`<p class="muted">${S.batches.length?'วันนี้ไม่มีงาน':'ยังไม่มีขวดที่บ่มอยู่ เลือกสูตรแล้วกด "ผสมสูตรนี้" เพื่อเริ่ม'}</p>`)+(nx?`<p class="muted" style="margin-top:10px">ถัดไป: ${esc(nx.t)} · ${esc(nx.b.name)} · ${rel(nx.date)}</p>`:'')+(lowList().length?`<p class="muted" style="margin-top:6px;color:var(--warn)">ใกล้หมด: ${esc(lowList().map(iName).join(', '))}</p>`:'');
   const i=Math.floor(pd(today())/864e5)%TIPS.length,t=TIPS[i];
   $('tipDay').innerHTML=`<b>${esc(t[1])}</b><p>${esc(t[2])}</p>`;
 }
@@ -648,7 +750,7 @@ function renderCal(){
   const a=$('icsLink');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(ics);a.style.opacity=up.length?1:.4;a.style.pointerEvents=up.length?'':'none';
 }
 function renderTips(){$('tips').innerHTML=TIPS.map(([c,t,p])=>`<div class="card tip"><em>${esc(c)}</em><b>${esc(t)}</b><p>${esc(p)}</p></div>`).join('')}
-function refreshB(){renderToday();renderBatches();renderCal();renderStats();save()}
+function refreshB(){renderToday();renderBatches();renderCal();renderStats();renderDash();save()}
 function toggleEv(id){const e=findEv(id);if(!e||e.k==='mix')return;snap();e.b.done=e.b.done||{};e.b.done[e.k]=!e.b.done[e.k];if(e.ty==='sniff'&&e.b.done[e.k])openJ.add(e.b.id);refreshB()}
 document.addEventListener('click',e=>{const c=e.target.closest('[data-ev]');if(c)toggleEv(c.dataset.ev)});
 $('batches').addEventListener('click',e=>{
@@ -686,7 +788,7 @@ function renderMx(){
     if(k==='alc')h+='<div class="step">ปิดท้าย</div>';
     if(l)lastL=l;
     h+=`<div class="mr${mx.ticks.has(k)?' done':''}" data-k="${k}" role="checkbox" aria-checked="${mx.ticks.has(k)}" tabindex="0"><span class="chk${mx.ticks.has(k)?' on':''}">${mx.ticks.has(k)?'✓':''}</span><span>${l?`<i class="ev" style="background:${L[l].c}"></i>`:''}${esc(n)}</span><b class="n">${esc(q)}</b></div>`});
-  $('mxList').innerHTML=h;
+  $('mxList').innerHTML=h+mxShort();
 }
 function openMx(){
   const c=calc(F());if(!c.tot)return;
@@ -706,7 +808,7 @@ $('mxList').addEventListener('keydown',e=>{const r=e.target.closest('[data-k]');
 $('mxStart').addEventListener('click',()=>{
   const f=F(),rows=mxRows(),oil=mx.ml*mx.conc/100;snap();
   S.batches.push({id:uid(),fid:f.id,name:f.name||'สูตรใหม่',made:$('mxDate').value||today(),weeks:Math.min(12,Math.max(1,+$('mxWeeks').value||4)),ml:mx.ml,conc:mx.conc,recipe:rows.filter(r=>r[3]).map(r=>[r[1],r[3],r[4]]),alcMl:+fmt(mx.ml-oil,1),done:{},log:[]});
-  const nb=S.batches[S.batches.length-1];plan(nb).forEach(e=>{if(e.date<today())nb.done[e.k]=true});closeMx();refreshB();$('batches').scrollIntoView({behavior:'smooth',block:'start'});
+  const nb=S.batches[S.batches.length-1];plan(nb).forEach(e=>{if(e.date<today())nb.done[e.k]=true});const cf=costFor(f,mx.ml,mx.conc);nb.cost=+cf.tot.toFixed(2);nb.price=cf.price;useStock();closeMx();renderStock();renderPrice();refreshB();location.hash='batches';
 });
 if(!S.batches){S.batches=[];S.forms.forEach(f=>{if(f.made){const c=calc(f);S.batches.push({id:uid(),fid:f.id,name:f.name,made:f.made,weeks:+f.weeks||4,ml:Math.round(c.oil+c.alc)||10,conc:Math.round(c.conc*100),recipe:f.items.map(([id,d])=>[mat(id).n,mat(id).l,d]),alcMl:c.alc,done:{},log:[]});const nb=S.batches[S.batches.length-1];plan(nb).forEach(e=>{if(e.date<today())nb.done[e.k]=true})}delete f.made;delete f.weeks})}
 renderTips();
@@ -747,8 +849,87 @@ $('useLocal').addEventListener('click',async()=>{pending=null;$('skChoice').hidd
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()});
 window.addEventListener('online',()=>pull());
 setSt(syncKey?'กำลังซิงก์…':'ยังไม่ได้เชื่อม');
+if(!S.inv)S.inv={alcohol:{qty:0,cost:0.102,low:100}};
+if(!S.packs)S.packs=[{id:'pk10',n:'ขวดสเปรย์ 10 ml',size:10},{id:'pk30',n:'ขวดสเปรย์ 30 ml',size:30},{id:'pk50',n:'ขวดสเปรย์ 50 ml',size:50},{id:'pklb',n:'ฉลาก',size:0}];
+if(S.margin==null)S.margin=65;if(S.fee==null)S.fee=0;
+const IDEF={alc:{qty:0,cost:null,low:100},mat:{qty:0,cost:null,low:2},pack:{qty:0,cost:null,low:3}};
+const iKind=id=>id==='alcohol'?'alc':id.startsWith('pk')?'pack':'mat';
+const inv=id=>S.inv[id]||{...IDEF[iKind(id)]};
+const iName=id=>id==='alcohol'?'แอลกอฮอล์ 95%':iKind(id)==='pack'?((S.packs.find(p=>p.id===id)||{}).n||id):mat(id).n;
+const iUnit=id=>iKind(id)==='pack'?'ชิ้น':'ml';
+const baht=x=>'฿'+fmt(x,x<10?2:0);
+function costFor(f,ml,conc){
+  const c=calc(f),oil=ml*conc/100,k=c.tot?oil/S.dropMl/c.tot:0,miss=[];let m=0;
+  f.items.forEach(([id,d])=>{const v=Math.round(d*k)*S.dropMl,i=inv(id);if(!v)return;if(i.cost==null)miss.push(mat(id).n);else m+=v*i.cost});
+  const ia=inv('alcohol'),a=(ml-oil)*(ia.cost||0);if(ia.cost==null)miss.push('แอลกอฮอล์');
+  let p=0;S.packs.filter(x=>x.size===ml||x.size===0).forEach(x=>{const i=inv(x.id);if(i.cost==null)miss.push(x.n);else p+=i.cost});
+  const tot=m+a+p,den=1-(S.margin+S.fee)/100,raw=den>0?tot/den:0,price=Math.ceil(raw/10)*10,fee=price*S.fee/100;
+  return {m,a,p,tot,price,profit:price-tot-fee,real:price?(price-tot-fee)/price:0,miss};
+}
+function renderPrice(){
+  const f=F(),c=calc(f);if(!$('pConc').value||document.activeElement!==$('pConc'))$('pConc').value=Math.round(c.conc*100)||20;
+  if(document.activeElement!==$('pMargin'))$('pMargin').value=S.margin;if(document.activeElement!==$('pFee'))$('pFee').value=S.fee;
+  const conc=+$('pConc').value||20,sz=[10,30,50],r=sz.map(ml=>costFor(f,ml,conc)),row=(t,fn,cl='')=>`<tr class="${cl}"><td>${t}</td>${r.map(x=>`<td class="n">${fn(x)}</td>`).join('')}</tr>`;
+  if(!c.tot){$('pTable').innerHTML='';$('pHero').textContent='—';$('pHeroSub').textContent='สูตรนี้ยังไม่มีวัตถุดิบ';$('pMiss').textContent='';return}
+  $('pTable').innerHTML=`<tr><th></th>${sz.map(s=>`<th>${s} ml</th>`).join('')}</tr>`+row('วัตถุดิบ',x=>baht(x.m))+row('แอลกอฮอล์',x=>baht(x.a))+row('บรรจุภัณฑ์',x=>baht(x.p))+row('ต้นทุนรวม',x=>baht(x.tot),'tot')+row('ราคาขาย',x=>x.price?'฿'+fmt(x.price,0):'—','sell')+row('กำไร/ขวด',x=>baht(x.profit)+` · ${fmt(x.real*100,0)}%`,'pf');
+  const m=r.flatMap(x=>x.miss);$('pMiss').className='pnote'+(m.length?' w':'');
+  $('pMiss').textContent=(1-(S.margin+S.fee)/100<=0)?'มาร์จิ้นรวมค่าธรรมเนียมต้องน้อยกว่า 100%':m.length?`ยังไม่ได้ใส่ราคา: ${[...new Set(m)].join(', ')} ต้นทุนจริงจะสูงกว่านี้ ใส่ราคาที่ส่วนสต็อกด้านล่าง`:'ราคาครบทุกรายการแล้ว ยังไม่รวมค่าส่งและค่ากล่อง ถ้ามีให้เพิ่มเป็นบรรจุภัณฑ์';
+  const h=r[1];$('pHero').textContent=h.price?'฿'+fmt(h.price,0):'—';$('pHeroSub').textContent=`ต้นทุน ${baht(h.tot)} · กำไร ${baht(h.profit)} ต่อขวด`;
+}
+['pMargin','pFee','pConc'].forEach(k=>$(k).addEventListener('input',e=>{const v=+e.target.value;if(k==='pMargin')S.margin=Math.min(95,Math.max(0,v||0));if(k==='pFee')S.fee=Math.min(50,Math.max(0,v||0));renderPrice();save()}));
+const openS={};
+function sItem(id){
+  const i=inv(id),u=iUnit(id),low=i.t&&i.qty<=i.low,o=openS[id],cap=Math.max(i.low*4,i.qty,1);
+  return `<div class="si${low?' low':''}"><div class="r1"><b>${esc(iName(id))}</b><span class="n">${i.t?fmt(i.qty,1)+' '+u:'ยังไม่ได้ใส่'}${low?' · ใกล้หมด':''}</span></div>
+  ${i.t?`<div class="bar"><i style="width:${Math.min(100,i.qty/cap*100)}%"></i></div>`:''}
+  <div class="r2"><span class="n">${i.cost!=null?baht(i.cost)+'/'+u:'ยังไม่มีราคา'}</span><span class="ab"><button data-s="add" data-id="${id}">+ เติม</button><button data-s="edit" data-id="${id}">แก้</button>${iKind(id)==='pack'?`<button data-s="rmp" data-id="${id}">ลบ</button>`:''}</span></div>
+  ${o==='add'?`<form class="sf" data-s="add" data-id="${id}"><label>ซื้อมา (${u})<input name="a" type="number" inputmode="decimal" min="0" step="any" required></label><label>ราคาที่จ่าย (บาท)<input name="p" type="number" inputmode="decimal" min="0" step="any" required></label><div class="full"><button>บันทึก</button></div></form>`:''}
+  ${o==='edit'?`<form class="sf" data-s="edit" data-id="${id}"><label>คงเหลือ (${u})<input name="q" type="number" inputmode="decimal" min="0" step="any" value="${i.t?i.qty:''}"></label><label>เตือนเมื่อเหลือ (${u})<input name="l" type="number" inputmode="decimal" min="0" step="any" value="${i.low}"></label><label>ราคาต่อ ${u} (บาท)<input name="c" type="number" inputmode="decimal" min="0" step="any" value="${i.cost??''}"></label>${iKind(id)==='pack'?`<label>ใช้กับขวด<select name="z">${[[0,'ทุกขวด'],[10,'10 ml'],[30,'30 ml'],[50,'50 ml'],[-1,'ไม่ผูก']].map(([v,t])=>`<option value="${v}" ${(S.packs.find(p=>p.id===id)||{}).size===v?'selected':''}>${t}</option>`).join('')}</select></label>`:''}<div class="full"><button>บันทึก</button></div></form>`:''}
+  </div>`;
+}
+function lowList(){return [...Object.keys(S.inv)].filter(id=>{const i=S.inv[id];return i.t&&i.qty<=i.low&&(iKind(id)!=='pack'||S.packs.find(p=>p.id===id))&&(iKind(id)!=='mat'||S.lib.find(m=>m.id===id))})}
+function renderStock(){
+  const used=new Set(S.forms.flatMap(f=>f.items.map(i=>i[0]))),mats=S.lib.filter(m=>used.has(m.id)||S.inv[m.id]),grp=[['Top','top'],['Middle','mid'],['Base','base']];
+  const val=Object.entries(S.inv).reduce((a,[id,i])=>a+(i.t&&i.cost!=null?i.qty*i.cost:0),0),lw=lowList();
+  $('sSum').innerHTML=`<div><b class="n">${baht(val)}</b><span>มูลค่าสต็อก</span></div><div><b class="n">${lw.length}</b><span>รายการใกล้หมด</span></div><div><b class="n">${Object.values(S.inv).filter(i=>i.t).length}</b><span>รายการที่ติดตามอยู่</span></div>`;
+  $('stock').innerHTML=grp.map(([t,l])=>{const it=mats.filter(m=>m.l===l);return it.length?`<div class="card"><h3>${t}<span>${it.length}</span></h3>${it.map(m=>sItem(m.id)).join('')}</div>`:''}).join('')
+   +`<div class="card"><h3>แอลกอฮอล์และบรรจุภัณฑ์<span>${S.packs.length+1}</span></h3>${sItem('alcohol')}${S.packs.map(p=>sItem(p.id)).join('')}<form class="sf" data-s="newp" style="margin-top:12px"><label class="full" style="display:grid">เพิ่มบรรจุภัณฑ์<input name="n" placeholder="เช่น กล่องกระดาษ"></label><div class="full"><button>+ เพิ่ม</button></div></form></div>`;
+}
+$('stock').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const id=b.dataset.id,a=b.dataset.s;
+  if(a==='rmp'){snap();S.packs=S.packs.filter(p=>p.id!==id);delete S.inv[id];renderStock();renderPrice();save();return}
+  openS[id]=openS[id]===a?null:a;renderStock();const fm=$('stock').querySelector(`form[data-id="${id}"] input`);if(fm)fm.focus()});
+$('stock').addEventListener('submit',e=>{e.preventDefault();const f=e.target,id=f.dataset.id,a=f.dataset.s;snap();
+  if(a==='newp'){const n=f.n.value.trim();if(!n)return;S.packs.push({id:'pk'+uid(),n,size:0})}
+  else{const i={...inv(id)};
+    if(a==='add'){const q=+f.a.value||0,p=+f.p.value||0;if(!q)return;const oq=i.t?i.qty:0,oc=i.cost;i.cost=oc!=null&&oq>0?(oq*oc+p)/(oq+q):p/q;i.qty=oq+q;i.t=true}
+    if(a==='edit'){if(f.q.value!=='')i.qty=Math.max(0,+f.q.value),i.t=true;if(f.l.value!=='')i.low=Math.max(0,+f.l.value);i.cost=f.c.value===''?null:Math.max(0,+f.c.value);if(f.z){const p=S.packs.find(x=>x.id===id);if(p)p.size=+f.z.value}}
+    S.inv[id]=i;openS[id]=null}
+  renderStock();renderPrice();renderToday();renderDash();save()});
+function needOf(){const rows=mxRows(),oil=mx.ml*mx.conc/100,need={};rows.forEach(r=>{if(r[3])need[r[0].slice(2)]=r[4]*S.dropMl});need.alcohol=mx.ml-oil;S.packs.filter(p=>p.size===mx.ml||p.size===0).forEach(p=>need[p.id]=1);return need}
+function mxShort(){const n=needOf(),s=Object.entries(n).filter(([id,v])=>{const i=S.inv[id];return i&&i.t&&i.qty<v-1e-9}).map(([id,v])=>`${iName(id)} (มี ${fmt(S.inv[id].qty,1)} ต้องใช้ ${fmt(v,2)} ${iUnit(id)})`);return s.length?`<p class="mxw">สต็อกไม่พอ: ${esc(s.join(', '))} ผสมต่อได้ แต่สต็อกจะติดลบเป็น 0</p>`:''}
+function useStock(){const n=needOf();Object.entries(n).forEach(([id,v])=>{const i=S.inv[id];if(i&&i.t)i.qty=Math.max(0,+(i.qty-v).toFixed(3))})}
+const PAGES=[['home','ภาพรวม'],['formula','สูตร'],['batches','บ่ม'],['stock','สต็อก'],['tips','มือใหม่'],['sync','ตั้งค่า']];
+function route(){const h=location.hash.slice(1),p=PAGES.some(x=>x[0]===h)?h:'home';
+  document.querySelectorAll('.pg').forEach(e=>e.hidden=e.dataset.pg!==p);
+  $('pnav').innerHTML=PAGES.map(([k,t])=>`<button data-p="${k}" class="${k===p?'on':''}">${t}</button>`).join('');
+  window.scrollTo(0,0)}
+$('pnav').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)location.hash=b.dataset.p});
+window.addEventListener('hashchange',route);
+function renderDash(){
+  const bs=S.batches.map(b=>({b,D:b.weeks*7,day:diff(b.made,today())})),brew=bs.filter(x=>x.day<x.D),ready=bs.filter(x=>x.day>=x.D),lw=lowList();
+  const val=bs.reduce((a,x)=>a+(x.b.price||0),0),cost=bs.reduce((a,x)=>a+(x.b.cost||0),0);
+  const k=(h,t,v,sm,w)=>`<a class="card kpi${w?' w':''}" href="#${h}"><span>${t}</span><b class="n">${v}</b><small>${sm}</small></a>`;
+  $('kpis').innerHTML=k('batches','กำลังบ่ม',brew.length,brew.length?'ขวดถัดไปพร้อม '+rel(addD(brew.sort((a,c)=>a.D-a.day-(c.D-c.day))[0].b.made,brew[0].D)):'ยังไม่มีขวดที่บ่ม')
+    +k('batches','พร้อมใช้',ready.length,'ขวดที่บ่มครบแล้ว')
+    +k('stock','มูลค่าขายในมือ',val?'฿'+fmt(val,0):'—',cost?'ต้นทุนรวม '+baht(cost):'ผสมขวดแรกเพื่อเริ่มนับ')
+    +k('stock','สต็อกใกล้หมด',lw.length,lw.length?lw.slice(0,3).map(iName).join(', '):'ยังพอใช้ทุกรายการ',lw.length);
+  const top=[...bs].sort((a,c)=>(a.D-a.day)-(c.D-c.day)).filter(x=>x.day<x.D+7).slice(0,5);
+  $('dBatches').innerHTML=top.length?top.map(({b,D,day})=>`<a class="dl" href="#batches" style="text-decoration:none;color:inherit"><span><b>${esc(b.name)}</b> <small class="n">${b.ml} ml</small></span><span class="n">${day>=D?'พร้อมใช้':'อีก '+(D-day)+' วัน'}</span><span class="pb"><i style="width:${Math.min(100,Math.max(0,day/D*100))}%"></i></span></a>`).join(''):'<p class="muted">ยังไม่มีขวดที่บ่ม ไปที่หน้าสูตรแล้วกด "ผสมสูตรนี้"</p>';
+  $('dForms').innerHTML=S.forms.map(f=>{const c=calc(f),p=c.tot?costFor(f,30,Math.round(c.conc*100)||20):null;return `<button class="dl" data-f="${esc(f.id)}"><span><b>${esc(f.name||'ไม่มีชื่อ')}</b><br><small>${esc(f.ref||'')}</small></span><span class="n">${p&&p.price&&!p.miss.length?'฿'+fmt(p.price,0)+'<br><small>30 ml</small>':'<small>ยังคิดราคาไม่ครบ</small>'}</span></button>`}).join('');
+}
+$('dForms').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;S.cur=b.dataset.f;all();location.hash='formula'});
 if(!S.shop)S.shop={};lastSer=ser(S);
-all();
+all();route();
 if(syncKey)pull(true);
 }
 </script>
