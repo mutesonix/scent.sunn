@@ -2,10 +2,12 @@
   "name": "scent-sunn",
   "main": "src/worker.js",
   "compatibility_date": "2025-06-01",
+  "observability": { "enabled": true },
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
-  }
-  // Sync: after creating a KV namespace, add it here (Claude can do this once you send the ID):
-  // ,"kv_namespaces": [{ "binding": "SCENT", "id": "<namespace id>" }]
+  },
+  "kv_namespaces": [
+    { "binding": "SCENT", "id": "2feac58be96147fe8b8588f20c5b5d13" }
+  ]
 }
