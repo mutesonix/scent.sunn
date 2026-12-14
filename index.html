@@ -281,16 +281,22 @@ const PRE=[
  {id:'p1',name:'Second Skin',ref:'Another 13',desc:'มัสก์ใสติดผิว ติดทนสุด',alc:7,items:[['bergamot',3],['petitgrain',1],['neroli',2],['hedione',6],['ambroxan',12],['isoe',8],['musk',8]]},
  {id:'p2',name:'White Sun',ref:'Soleil Neige',desc:'ส้มหวาน อุ่น สว่าง',alc:7,items:[['bergamot',5],['mandarin',2],['neroli',7],['hedione',4],['ambroxan',6],['isoe',3],['musk',8],['benzoin',5]]},
  {id:'p3',name:'Mountain Tea',ref:'Thé Yulong',desc:'ชา ส้มเขียว สดสุด',alc:7,items:[['bergamot',3],['mandarin',4],['petitgrain',3],['cardamom',1],['neroli',4],['hedione',3],['greentea',7],['ambroxan',1],['isoe',5],['musk',7],['vetiver',2]]},
- {id:'p4',name:'Blossom Woods',ref:'MYSLF',desc:'ดอกส้ม ไม้ แมนสุด',alc:7,items:[['bergamot',6],['cardamom',1],['neroli',9],['hedione',3],['ambroxan',7],['isoe',5],['musk',6],['patchouli',3]]}
+ {id:'p4',name:'Blossom Woods',ref:'MYSLF',desc:'ดอกส้ม ไม้ แมนสุด',alc:7,items:[['bergamot',6],['cardamom',1],['neroli',9],['hedione',3],['ambroxan',7],['isoe',5],['musk',6],['patchouli',3]]},
+ {id:'p5',name:'Tea Skin',ref:'Yulong × Another 13',desc:'ชาเขียวใสบนมัสก์ผิว สะอาด ใส่ได้ทุกวัน',alc:7,items:[['bergamot',4],['mandarin',3],['neroli',2],['hedione',4],['greentea',7],['ambroxan',9],['isoe',4],['musk',7]]},
+ {id:'p6',name:'Bloom Linen',ref:'Soleil Neige × MYSLF',desc:'ดอกส้มนุ่มบนผ้าสะอาด อุ่นแต่ไม่หวาน',alc:7,items:[['bergamot',4],['mandarin',3],['cardamom',1],['neroli',10],['hedione',4],['ambroxan',5],['isoe',2],['musk',8],['benzoin',3]]},
+ {id:'p7',name:'Quiet Woods',ref:'MYSLF × Yulong × Another 13',desc:'ไม้แห้ง ชา สไปซ์บางๆ สำหรับกลางคืน',alc:7,items:[['bergamot',4],['petitgrain',2],['cardamom',2],['neroli',5],['hedione',4],['greentea',3],['ambroxan',6],['isoe',8],['musk',2],['vetiver',2],['patchouli',2]]}
 ];
 const KEY='scentlab.v1';
 const clone=o=>JSON.parse(JSON.stringify(o));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=id=>document.getElementById(id);
-const fresh=()=>({lib:clone(LIB0),forms:PRE.map(p=>({...clone(p),notes:'',made:'',weeks:4})),cur:'p1',dropMl:0.05});
+const fresh=()=>({lib:clone(LIB0),forms:PRE.map(p=>({...clone(p),notes:'',made:'',weeks:4})),cur:'p1',dropMl:0.05,seenPre:PRE.map(p=>p.id)});
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.forms||!S.forms.length)S=fresh();
+if(!S.lib)S.lib=[];LIB0.forEach(m=>{if(!S.lib.find(x=>x.id===m.id))S.lib.push(clone(m))});
+if(!S.seenPre)S.seenPre=['p1','p2','p3','p4'];
+PRE.forEach(p=>{if(!S.seenPre.includes(p.id)){S.seenPre.push(p.id);if(!S.forms.find(f=>f.id===p.id))S.forms.push({...clone(p),notes:'',made:'',weeks:4})}});
 let hist=[];
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const snap=()=>{hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();$('undoBtn').disabled=false};
